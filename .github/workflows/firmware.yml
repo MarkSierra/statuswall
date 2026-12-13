@@ -1,0 +1,61 @@
+name: Firmware
+
+# Baut die Firmware bei jedem Push. Auf dem Hauptzweig wird außerdem die
+# Installationsseite (GitHub Pages) mit der neuen Firmware veröffentlicht.
+# Einmalig nötig: Repository > Settings > Pages > Source: "GitHub Actions".
+
+on:
+  push:
+    paths:
+      - "firmware/**"
+      - "installer/**"
+      - ".github/workflows/firmware.yml"
+  pull_request:
+    paths:
+      - "firmware/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/platformio.ini') }}
+      - name: PlatformIO installieren
+        run: pip install platformio
+      - name: Version bestimmen
+        run: echo "SW_VERSION=$(date +%Y.%m.%d)-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - name: Firmware bauen
+        run: firmware/tools/build_release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: statuswall-firmware
+          path: installer/firmware/
+      - name: Seite für GitHub Pages vorbereiten
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: installer/
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

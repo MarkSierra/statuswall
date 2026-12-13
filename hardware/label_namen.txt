@@ -1,0 +1,24 @@
+WLAN
+Internet
+Router
+Home Assistant
+Kameras
+NAS
+Server
+Zigbee
+Z-Wave
+Pi-hole
+DNS
+Drucker
+3D-Drucker
+E-Mail
+Bank
+Fernseher
+Telefon
+Strom
+Heizung
+Alarmanlage
+Smart Home
+Backup
+VPN
+Updates

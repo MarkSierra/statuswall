@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StatusWall</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f5f2;color:#1d1d1f;font-size:15px}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 18px 60px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:9px;background:#17181a;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center}
+.logo i{width:7px;height:7px;border-radius:50%;background:#22c55e;display:block}
+.logo i:last-child{background:#f5a524}
+h1{font-size:21px;margin:0}
+h2{font-size:18px;margin:0}
+.sub{font-size:13px;color:#5f5f65;font-family:ui-monospace,Menlo,monospace}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:13px;background:#fff;border:1px solid #e2dfd9;border-radius:999px;padding:7px 13px;display:flex;gap:7px;align-items:center}
+.pill i{width:8px;height:8px;border-radius:50%;background:#9a9aa0;display:block}
+.grid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.col-main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.col-side{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.card{background:#fff;border:1px solid #e2dfd9;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card{min-width:0;max-width:100%}
+#mods>div{min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hint{font-size:13px;color:#5f5f65;line-height:1.45}
+.mod{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 10px 6px 12px;border:1px solid #ebe8e3;border-radius:10px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;flex:1;min-width:0}
+.mod:hover{border-color:#b9c6e4}
+.mod.sel{border-color:#2563eb;background:#f1f5fe}
+.num{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#5f5f65;width:24px;flex-shrink:0}
+.dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;background:#c9c6bf}
+.dot.ok{background:#22c55e}.dot.warn{background:#f5a524}.dot.fail{background:#ef4444;animation:bl 1s steps(1) infinite}.dot.dependent{background:#8c8d93}.dot.unknown{background:#e2dfd9}
+.dot.ident{background:#fff;box-shadow:0 0 0 2px #2563eb;animation:bl .3s steps(1) infinite}
+@keyframes bl{50%{opacity:.2}}
+.mtext{flex-grow:1;min-width:0}
+.mname{font-weight:600;display:block}
+.mtarget{font-size:12px;color:#5f5f65;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mres{font-size:13px;font-weight:600;white-space:nowrap}
+.mres.ok{color:#15803d}.mres.warn{color:#a16207}.mres.fail{color:#b91c1c}.mres.dependent,.mres.unknown{color:#5f5f65}
+.arrows{display:flex;flex-direction:column;gap:2px}
+.arrows button{width:30px;height:24px;border:1px solid #e2dfd9;background:#fff;border-radius:6px;cursor:pointer;color:#3c3c41;font-size:11px;line-height:1}
+.arrows button:disabled{opacity:.3}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#3c3c41}
+input,select,textarea{border:1px solid #d6d2cb;border-radius:8px;padding:0 11px;font:inherit;font-weight:400;color:#1d1d1f;background:#fff}
+input,select{height:40px}
+textarea{padding:9px 11px;font-family:ui-monospace,Menlo,monospace;font-size:13px;resize:vertical;min-height:40px}
+input[type=range]{padding:0;accent-color:#2563eb;height:28px}
+input[type=checkbox]{width:20px;height:20px;accent-color:#2563eb}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 120px}
+.check{flex-direction:row;align-items:center;gap:10px;font-weight:500}
+.types{display:flex;flex-wrap:wrap;gap:6px}
+.types button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #d6d2cb;background:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:#1d1d1f}
+.types button.on{background:#17181a;border-color:#17181a;color:#fff}
+.rule{background:#f6f5f2;border-radius:8px;padding:11px 13px;font-size:13px;line-height:1.55;color:#3c3c41}
+.btn{min-height:40px;padding:0 15px;border-radius:8px;border:1px solid #d6d2cb;background:#fff;font:inherit;font-size:14px;cursor:pointer;color:#1d1d1f}
+.btn:hover{background:#f1efeb}
+.btn.pri{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}
+.btn.pri:hover{background:#1d4ed8}
+.btn.danger{color:#b91c1c}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.add{min-height:48px;border:2px dashed #cfcbc4;border-radius:10px;background:transparent;font:inherit;font-weight:600;color:#3c3c41;cursor:pointer}
+.add:hover{background:#f1efeb}
+.savebar{position:sticky;bottom:12px;background:#17181a;color:#fff;border-radius:12px;padding:12px 14px;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.savebar.show{display:flex}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#17181a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.kv span:nth-child(odd){color:#5f5f65}
+details summary{cursor:pointer;font-size:13px;font-weight:600;color:#3c3c41}
+details[open] summary{margin-bottom:10px}
+:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.hidden{display:none!important}
+.mres{flex-shrink:0}
+@media (max-width:960px){.grid{flex-direction:column;align-items:stretch}.col-main,.col-side{display:contents}#modsCard{order:1}#editor{order:2}#settingsCard{order:3}#systemCard{order:4}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div><h1 id="title">StatusWall</h1><div class="sub" id="host"></div></div>
+    </div>
+    <div class="pills">
+      <span class="pill"><i id="pWifi"></i><span id="tWifi">WLAN</span></span>
+      <span class="pill" id="pillHa"><i id="pHa"></i><span id="tHa">Home Assistant</span></span>
+      <span class="pill" id="pillTime"><span id="tTime">--:--</span></span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="col-main">
+      <section class="card" id="modsCard">
+        <div class="card-head">
+          <h2>Module</h2>
+          <span class="hint">Oben → unten wie an der Wand. Grundlegendes (WLAN, Internet) nach oben.</span>
+        </div>
+        <div id="mods" style="display:flex;flex-direction:column;gap:8px"></div>
+        <button class="add" id="addMod" type="button">+ Modul hinzufügen</button>
+        <p class="hint" style="margin:0">Neues Modul an der Wand unten angeklickt? Hier hinzufügen – es ist dann das unterste.</p>
+      </section>
+
+      <section class="card" id="settingsCard">
+        <h2>Einstellungen</h2>
+        <div class="row">
+          <label>Name<input id="sName" maxlength="40"></label>
+          <label>Prüfen alle … Sekunden<input id="sInterval" type="number" min="10" max="3600"></label>
+        </div>
+        <label>Helligkeit tagsüber <input id="sBright" type="range" min="1" max="255"></label>
+        <label class="check"><input id="sNight" type="checkbox"> Nachts dimmen</label>
+        <div class="row" id="nightRow">
+          <label>von<input id="sNightFrom" type="time"></label>
+          <label>bis<input id="sNightTo" type="time"></label>
+          <label>Helligkeit nachts<input id="sNightBright" type="range" min="0" max="80"></label>
+        </div>
+        <details>
+          <summary>Home Assistant</summary>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <p class="hint" style="margin:0">Nur nötig für die Prüfart „Home Assistant“. Den Token erstellst du in Home Assistant unter Profil → Sicherheit → „Langlebige Zugangs-Token“. Am besten mit einem eigenen Benutzer ohne Admin-Rechte.</p>
+            <label>Adresse<input id="sHaUrl" placeholder="http://homeassistant.local:8123"></label>
+            <label>Zugangs-Token<input id="sHaToken" type="password" autocomplete="new-password"></label>
+          </div>
+        </details>
+        <details>
+          <summary>Passwort &amp; Erweitert</summary>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <label>Passwort für diese Seite (Benutzer „admin“)<input id="sPassword" type="password" autocomplete="new-password"></label>
+            <label class="check"><input id="sClearPw" type="checkbox"> Passwort entfernen</label>
+            <div class="row">
+              <label>Rot erst nach … Fehlschlägen<input id="sFails" type="number" min="1" max="10"></label>
+              <label>LED-Datenpin (GPIO)<input id="sPin" type="number" min="0" max="21"></label>
+            </div>
+            <label>Zeitzone (POSIX)<input id="sTz"></label>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <div class="col-side">
+      <section class="card" id="editor">
+        <div class="card-head">
+          <h2 id="edTitle">Modul</h2>
+          <button class="btn" id="edIdent" type="button">LED an der Wand blinken lassen</button>
+        </div>
+        <label>Name (wie auf dem Label)<input id="edName" maxlength="40"></label>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:13px;font-weight:600;color:#3c3c41">Was wird geprüft?</span>
+          <div class="types" id="edTypes"></div>
+        </div>
+        <label id="edTargetWrap"><span id="edTargetLabel">Adresse</span><textarea id="edTarget" rows="1" spellcheck="false" autocapitalize="none"></textarea></label>
+        <div class="row" id="edHaRow">
+          <label>Grün bei Zustand<input id="edOk" placeholder="on, home, online"></label>
+          <label>Gelb bei Zustand<input id="edWarn" placeholder="(leer)"></label>
+        </div>
+        <label id="edWarnMsWrap">Gelb ab … ms Antwortzeit<input id="edWarnMs" type="number" min="0" max="30000" placeholder="Standard"></label>
+        <label>Hängt ab von
+          <select id="edDep"></select>
+          <span class="hint" id="edDepHint" style="font-weight:400"></span>
+        </label>
+        <div class="rule" id="edRule"></div>
+        <div id="edTestResult" class="hint"></div>
+        <div class="btns">
+          <button class="btn danger" id="edDelete" type="button">Entfernen</button>
+          <button class="btn" id="edTest" type="button">Jetzt testen</button>
+        </div>
+      </section>
+
+      <section class="card" id="systemCard">
+        <h2>System</h2>
+        <div class="kv" id="sysInfo"></div>
+        <label>Firmware aktualisieren (.bin)<input id="fwFile" type="file" accept=".bin" style="height:auto;padding:8px"></label>
+        <div class="btns">
+          <button class="btn" id="fwUpload" type="button" disabled>Firmware hochladen</button>
+        </div>
+        <div class="btns">
+          <button class="btn" id="btnRestart" type="button">Neu starten</button>
+          <button class="btn danger" id="btnWifiReset" type="button">WLAN zurücksetzen</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="savebar" id="savebar">
+    <span>Ungespeicherte Änderungen</span>
+    <div class="btns">
+      <button class="btn" id="discard" type="button" style="background:transparent;color:#fff;border-color:#55565b">Verwerfen</button>
+      <button class="btn pri" id="save" type="button">Speichern</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const TYPES = [
+  ['wlan', 'WLAN'], ['ping', 'Ping'], ['http', 'Webseite'], ['port', 'Port'],
+  ['ha', 'Home Assistant'], ['multi', 'Mehrere Geräte'],
+];
+const TYPE_NAME = Object.fromEntries(TYPES);
+const TARGET = {
+  wlan: null,
+  ping: ['Adresse(n)', '1.1.1.1\n8.8.8.8', 'Eine pro Zeile. Antwortet eine davon, gilt es als erreichbar.'],
+  http: ['Adresse (URL)', 'http://homeassistant.local:8123', ''],
+  port: ['Adresse:Port', '192.168.1.20:445', ''],
+  ha: ['Entität in Home Assistant', 'binary_sensor.drucker_online', ''],
+  multi: ['Geräte (eins pro Zeile)', '192.168.1.31\n192.168.1.32', ''],
+};
+const RULES = {
+  wlan: 'Grün: mit dem WLAN verbunden und der Router antwortet · Gelb: Router antwortet nicht oder Empfang schwach · Rot: keine WLAN-Verbindung',
+  ping: 'Grün: antwortet · Gelb: langsamer als 150 ms (einstellbar) · Rot: keine Antwort',
+  http: 'Grün: Seite antwortet · Gelb: langsamer als 2 s (einstellbar) · Rot: nicht erreichbar oder Serverfehler',
+  port: 'Grün: Port offen · Rot: geschlossen oder keine Antwort',
+  ha: 'Grün: Zustand aus „Grün bei Zustand“ · Gelb: Zustand aus „Gelb bei Zustand“ · Rot: alles andere oder nicht verfügbar',
+  multi: 'Grün: alle erreichbar · Gelb: mindestens eins weg · Rot: alle weg',
+};
+const HEALTH_TEXT = {ok: 'OK', warn: 'eingeschränkt', fail: 'ausgefallen', dependent: 'Folgefehler', unknown: 'wird geprüft'};
+
+let cfg = null;        // bearbeitete Konfiguration
+let saved = null;      // zuletzt gespeicherte (JSON-Text)
+let status = {};       // id -> {health, detail}
+let identifyId = '';
+let sel = 0;
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+async function api(path, opts = {}) {
+  const r = await fetch(path, opts);
+  let d = {};
+  try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(d.error || ('Fehler ' + r.status));
+  return d;
+}
+const post = (path, body) => api(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+function newId() { const c = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 6; i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
+function dirty() { return saved !== null && JSON.stringify(cfg) !== saved; }
+function updateSavebar() { $('savebar').classList.toggle('show', dirty()); }
+
+function defaultDep(type, selfId) {
+  const others = cfg.modules.filter(m => m.id !== selfId);
+  const wlan = others.find(m => m.type === 'wlan');
+  if (type === 'wlan') return '';
+  if (type === 'ha') {
+    const ha = others.find(m => m.type !== 'ha' && (/home assistant/i.test(m.name) || /:8123/.test(m.target)));
+    if (ha) return ha.id;
+  }
+  return wlan ? wlan.id : '';
+}
+
+// ---------- Modulliste ----------
+function renderList() {
+  const box = $('mods'); box.innerHTML = '';
+  cfg.modules.forEach((m, i) => {
+    const st = status[m.id] || {health: 'unknown'};
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;align-items:center';
+    const arrows = document.createElement('div'); arrows.className = 'arrows';
+    const up = document.createElement('button'); up.type = 'button'; up.textContent = '▲'; up.disabled = i === 0;
+    up.setAttribute('aria-label', m.name + ' nach oben');
+    const dn = document.createElement('button'); dn.type = 'button'; dn.textContent = '▼'; dn.disabled = i === cfg.modules.length - 1;
+    dn.setAttribute('aria-label', m.name + ' nach unten');
+    up.onclick = () => move(i, -1); dn.onclick = () => move(i, 1);
+    arrows.append(up, dn);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mod' + (i === sel ? ' sel' : '');
+    const h = identifyId === m.id ? 'ident' : st.health;
+    b.innerHTML = '<span class="num"></span><span class="dot"></span><span class="mtext"><span class="mname"></span><span class="mtarget"></span></span><span class="mres"></span>';
+    b.querySelector('.num').textContent = '#' + (i + 1);
+    b.querySelector('.dot').classList.add(h);
+    b.querySelector('.mname').textContent = m.name || '(ohne Name)';
+    const lines = (m.target || '').split(/\n/).filter(Boolean);
+    b.querySelector('.mtarget').textContent = TYPE_NAME[m.type] + (m.type === 'wlan' ? '' : ' · ' + (lines.length > 1 ? lines.length + ' Adressen' : (lines[0] || '–')));
+    const res = b.querySelector('.mres'); res.classList.add(st.health);
+    res.textContent = st.detail || HEALTH_TEXT[st.health] || '';
+    if (st.health === 'dependent') res.textContent = 'grau (Folgefehler)';
+    b.setAttribute('aria-label', m.name + ': ' + (HEALTH_TEXT[st.health] || ''));
+    b.onclick = () => { sel = i; render(); };
+    row.append(arrows, b);
+    box.appendChild(row);
+  });
+}
+function move(i, d) {
+  const j = i + d; if (j < 0 || j >= cfg.modules.length) return;
+  const m = cfg.modules.splice(i, 1)[0]; cfg.modules.splice(j, 0, m);
+  if (sel === i) sel = j; else if (sel === j) sel = i;
+  render();
+}
+
+// ---------- Editor ----------
+function renderEditor() {
+  const m = cfg.modules[sel];
+  $('editor').classList.toggle('hidden', !m);
+  if (!m) return;
+  $('edTitle').textContent = 'Modul #' + (sel + 1);
+  if (document.activeElement !== $('edName')) $('edName').value = m.name;
+  const types = $('edTypes'); types.innerHTML = '';
+  for (const [k, label] of TYPES) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+    b.className = m.type === k ? 'on' : ''; b.setAttribute('aria-pressed', m.type === k);
+    b.onclick = () => {
+      if (m.type === k) return;
+      const autoDep = m.dependsOn === defaultDep(m.type, m.id);
+      m.type = k;
+      if (autoDep) m.dependsOn = defaultDep(k, m.id);
+      $('edTestResult').textContent = '';
+      render();
+    };
+    types.appendChild(b);
+  }
+  const t = TARGET[m.type];
+  $('edTargetWrap').classList.toggle('hidden', !t);
+  if (t) {
+    $('edTargetLabel').textContent = t[0];
+    $('edTarget').placeholder = t[1];
+    $('edTarget').rows = (m.type === 'ping' || m.type === 'multi') ? 4 : 1;
+    if (document.activeElement !== $('edTarget')) $('edTarget').value = m.target || '';
+  }
+  $('edHaRow').classList.toggle('hidden', m.type !== 'ha');
+  if (document.activeElement !== $('edOk')) $('edOk').value = m.okStates || '';
+  if (document.activeElement !== $('edWarn')) $('edWarn').value = m.warnStates || '';
+  $('edWarnMsWrap').classList.toggle('hidden', !['ping', 'http', 'port'].includes(m.type));
+  if (document.activeElement !== $('edWarnMs')) $('edWarnMs').value = m.warnMs || '';
+  const dep = $('edDep'); dep.innerHTML = '';
+  const none = document.createElement('option'); none.value = ''; none.textContent = '– nichts –'; dep.appendChild(none);
+  cfg.modules.forEach(o => { if (o.id === m.id) return; const op = document.createElement('option'); op.value = o.id; op.textContent = o.name || '(ohne Name)'; dep.appendChild(op); });
+  dep.value = m.dependsOn || '';
+  const parent = cfg.modules.find(o => o.id === m.dependsOn);
+  $('edDepHint').textContent = parent
+    ? 'Fällt „' + parent.name + '“ aus, wird dieses Modul grau statt rot. So leuchtet nur die Ursache rot.'
+    : 'Ganz oben an der Wand: Grundlegendes wie WLAN hängt von nichts ab.';
+  $('edRule').textContent = RULES[m.type] + (t && t[2] ? ' – ' + t[2] : '');
+  $('edIdent').textContent = identifyId === m.id ? 'Blinken stoppen' : 'LED an der Wand blinken lassen';
+}
+
+// ---------- Einstellungen ----------
+function renderSettings(force) {
+  const set = (id, v) => { if (force || document.activeElement !== $(id)) $(id).value = v; };
+  set('sName', cfg.name); set('sInterval', cfg.interval); set('sBright', cfg.brightness);
+  $('sNight').checked = cfg.night.enabled; $('nightRow').classList.toggle('hidden', !cfg.night.enabled);
+  set('sNightFrom', cfg.night.from); set('sNightTo', cfg.night.to); set('sNightBright', cfg.night.brightness);
+  set('sHaUrl', cfg.ha.url || '');
+  $('sHaToken').placeholder = cfg.ha.tokenSet ? 'gespeichert – leer lassen zum Behalten' : 'Token einfügen';
+  $('sPassword').placeholder = cfg.passwordSet ? 'gesetzt – leer lassen zum Behalten' : 'kein Passwort';
+  set('sFails', cfg.failsBeforeRed); set('sPin', cfg.ledPin); set('sTz', cfg.timezone);
+  $('title').textContent = cfg.name;
+}
+function bindSettings() {
+  const num = (id, key, obj) => $(id).addEventListener('input', () => { (obj ? cfg[obj] : cfg)[key] = parseInt($(id).value || '0', 10); updateSavebar(); });
+  const str = (id, key, obj) => $(id).addEventListener('input', () => { (obj ? cfg[obj] : cfg)[key] = $(id).value; updateSavebar(); });
+  str('sName', 'name'); num('sInterval', 'interval'); num('sBright', 'brightness');
+  $('sNight').addEventListener('change', () => { cfg.night.enabled = $('sNight').checked; renderSettings(); updateSavebar(); });
+  str('sNightFrom', 'from', 'night'); str('sNightTo', 'to', 'night'); num('sNightBright', 'brightness', 'night');
+  str('sHaUrl', 'url', 'ha'); str('sHaToken', 'token', 'ha');
+  str('sPassword', 'password'); $('sClearPw').addEventListener('change', () => { cfg.clearPassword = $('sClearPw').checked; updateSavebar(); });
+  num('sFails', 'failsBeforeRed'); num('sPin', 'ledPin'); str('sTz', 'timezone');
+}
+function bindEditor() {
+  const field = (id, key, conv) => $(id).addEventListener('input', () => {
+    const m = cfg.modules[sel]; if (!m) return; m[key] = conv ? conv($(id).value) : $(id).value; renderList(); updateSavebar();
+  });
+  field('edName', 'name'); field('edTarget', 'target'); field('edOk', 'okStates'); field('edWarn', 'warnStates');
+  field('edWarnMs', 'warnMs', v => parseInt(v || '0', 10));
+  $('edDep').addEventListener('change', () => { cfg.modules[sel].dependsOn = $('edDep').value; render(); });
+  $('edDelete').onclick = () => {
+    const m = cfg.modules[sel]; if (!m) return;
+    if (!confirm('Modul „' + m.name + '“ entfernen? Die Module darunter rücken eine Position nach oben.')) return;
+    cfg.modules.splice(sel, 1);
+    cfg.modules.forEach(o => { if (o.dependsOn === m.id) o.dependsOn = defaultDep(o.type, o.id); });
+    sel = Math.max(0, sel - 1); render();
+  };
+  $('edIdent').onclick = async () => {
+    const m = cfg.modules[sel]; if (!m) return;
+    if (dirty() && !saved.includes('"' + m.id + '"')) { toast('Erst speichern, dann blinken lassen.'); return; }
+    const on = identifyId !== m.id;
+    try { await post('/api/identify', {id: on ? m.id : '', ms: 15000}); identifyId = on ? m.id : ''; render(); } catch (e) { toast(e.message); }
+  };
+  $('edTest').onclick = async () => {
+    const m = cfg.modules[sel]; if (!m) return;
+    $('edTestResult').textContent = 'Teste …'; $('edTest').disabled = true;
+    try {
+      const r = await post('/api/test', m);
+      $('edTestResult').textContent = 'Ergebnis: ' + (HEALTH_TEXT[r.health] || r.health) + (r.detail ? ' (' + r.detail + ')' : '');
+    } catch (e) { $('edTestResult').textContent = e.message; }
+    $('edTest').disabled = false;
+  };
+}
+
+function render() { renderList(); renderEditor(); updateSavebar(); }
+
+// ---------- Laden, Speichern, Status ----------
+async function loadConfig() {
+  cfg = await api('/api/config');
+  saved = JSON.stringify(cfg);
+  if (sel >= cfg.modules.length) sel = Math.max(0, cfg.modules.length - 1);
+  renderSettings(true); render();
+}
+async function saveConfig() {
+  $('save').disabled = true;
+  try {
+    const r = await post('/api/config', cfg);
+    $('sHaToken').value = ''; $('sPassword').value = ''; $('sClearPw').checked = false;
+    await loadConfig();
+    toast(r.restartNeeded ? 'Gespeichert. Der neue Name gilt nach einem Neustart.' : 'Gespeichert');
+  } catch (e) { toast(e.message); }
+  $('save').disabled = false;
+}
+async function pollStatus() {
+  try {
+    const s = await api('/api/status');
+    status = {}; for (const m of s.modules) status[m.id] = m;
+    identifyId = s.identify || '';
+    $('host').textContent = s.hostname + '.local · ' + s.wifi.ip;
+    $('pWifi').style.background = s.wifi.connected ? '#22c55e' : '#ef4444';
+    $('tWifi').textContent = s.wifi.connected ? (s.wifi.ssid || 'WLAN') : 'WLAN getrennt';
+    $('pillHa').classList.toggle('hidden', !s.haConfigured);
+    $('pHa').style.background = '#22c55e';
+    $('pillTime').classList.toggle('hidden', !s.time); $('tTime').textContent = s.time || '';
+    const up = s.uptime, d = Math.floor(up / 86400), h = Math.floor(up % 86400 / 3600), mi = Math.floor(up % 3600 / 60);
+    const info = [['Version', s.version], ['Adresse', 'http://' + s.hostname + '.local'], ['IP', s.wifi.ip], ['Empfang', s.wifi.rssi + ' dBm'], ['Läuft seit', (d ? d + ' T ' : '') + h + ' h ' + mi + ' min']];
+    $('sysInfo').innerHTML = '';
+    for (const [k, v] of info) { const a = document.createElement('span'); a.textContent = k; const b = document.createElement('span'); b.textContent = v; $('sysInfo').append(a, b); }
+    if (cfg) { renderList(); $('edIdent').textContent = identifyId === (cfg.modules[sel] || {}).id ? 'Blinken stoppen' : 'LED an der Wand blinken lassen'; }
+  } catch (e) {}
+}
+
+$('addMod').onclick = () => {
+  const m = {id: newId(), name: 'Neues Modul', type: 'ping', target: '', dependsOn: '', warnMs: 0, okStates: '', warnStates: ''};
+  m.dependsOn = defaultDep('ping', m.id);
+  cfg.modules.push(m); sel = cfg.modules.length - 1; render();
+  $('edName').focus(); $('edName').select();
+};
+$('save').onclick = saveConfig;
+$('discard').onclick = () => { cfg = JSON.parse(saved); renderSettings(true); render(); };
+$('btnRestart').onclick = async () => { if (!confirm('StatusWall neu starten?')) return; try { await post('/api/restart'); toast('Startet neu …'); setTimeout(() => location.reload(), 8000); } catch (e) { toast(e.message); } };
+$('btnWifiReset').onclick = async () => {
+  if (!confirm('WLAN-Zugangsdaten löschen? Danach öffnet die StatusWall wieder den Hotspot „StatusWall-Setup“ zum Einrichten.')) return;
+  try { await post('/api/wifi/reset'); toast('WLAN gelöscht. Verbinde dich mit „StatusWall-Setup“.'); } catch (e) { toast(e.message); }
+};
+$('fwFile').onchange = () => { $('fwUpload').disabled = !$('fwFile').files.length; };
+$('fwUpload').onclick = () => {
+  const f = $('fwFile').files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('firmware', f, f.name);
+  const x = new XMLHttpRequest(); x.open('POST', '/api/update');
+  x.upload.onprogress = (e) => { if (e.lengthComputable) $('fwUpload').textContent = 'Lädt … ' + Math.round(e.loaded / e.total * 100) + ' %'; };
+  x.onload = () => {
+    $('fwUpload').textContent = 'Firmware hochladen';
+    if (x.status === 200) { toast('Update erfolgreich, startet neu …'); setTimeout(() => location.reload(), 10000); }
+    else { let m = 'Update fehlgeschlagen'; try { m = JSON.parse(x.responseText).error; } catch (e) {} toast(m); }
+  };
+  x.onerror = () => toast('Verbindung abgebrochen');
+  $('fwUpload').disabled = true; x.send(fd);
+};
+window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+bindSettings(); bindEditor();
+loadConfig().then(pollStatus).catch(e => toast(e.message));
+setInterval(pollStatus, 3000);
+</script>
+</body>
+</html>
