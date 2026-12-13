@@ -74,7 +74,12 @@ The label is also the diffuser for the LED. It is printed text face down:
    - **ElegooSlicer / OrcaSlicer:** in the preview, move the slider on the right to layer 3 (shown as 0.6 mm), right-click → **"Add pause"**. Do not use "color change (M600)" – on the Centauri Carbon it cuts the filament.
    - **PrusaSlicer / Bambu Studio:** right-click the layer → pause as well.
 3. Start with the **first colour**: black variant → black filament, white variant → white filament.
-4. At the pause, switch to the **second colour** (white or black) and resume.
+4. At the pause, switch to the **second colour** (white or black):
+   - Unload the old filament, load the new one and extrude until the **new colour comes out clean**. On the Centauri Carbon this is done from the display (load/extrude filament); the material goes into the waste chute. Black to white needs a lot more than the other way round before no grey tint is left.
+   - Remove the strand at the nozzle with tweezers before resuming, otherwise it ends up on the label.
+   - Resume the print.
+
+**Tip:** set a **skirt with several layers** in the slicer (OrcaSlicer: "skirt height", e.g. 4 layers). After the pause the printer prints the skirt first and purges the last remains of the old colour before it continues on the labels.
 
 If the pause does not work: the Centauri Carbon runs Klipper, so add `PAUSE` as custom G-code at that layer.
 

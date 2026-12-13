@@ -74,7 +74,12 @@ Das Label ist gleichzeitig der Diffusor für die LED. Es wird mit der Schrift na
    - **ElegooSlicer / OrcaSlicer:** In der Vorschau den Schieberegler rechts auf Schicht 3 ziehen (Anzeige 0,6 mm), Rechtsklick → **„Pause hinzufügen“**. Nicht „Farbwechsel (M600)“ verwenden – das schneidet beim Centauri Carbon das Filament ab.
    - **PrusaSlicer / Bambu Studio:** ebenfalls Rechtsklick auf die Schicht → Pause.
 3. Mit der **ersten Farbe** starten: Variante Schwarz → schwarzes Filament, Variante Weiß → weißes Filament.
-4. Bei der Pause auf die **zweite Farbe** wechseln (Weiß bzw. Schwarz) und fortsetzen.
+4. Bei der Pause auf die **zweite Farbe** wechseln (Weiß bzw. Schwarz):
+   - Altes Filament entladen, neues laden und so lange extrudieren, bis die **neue Farbe sauber** aus der Düse kommt. Beim Centauri Carbon geht das über das Display (Filament laden/extrudieren); das Material landet im Abfallschacht. Von Schwarz auf Weiß braucht es deutlich mehr als umgekehrt, bis kein Grauschleier mehr kommt.
+   - Den Faden an der Düse vor dem Fortsetzen mit einer Pinzette entfernen, sonst landet er auf dem Label.
+   - Druck fortsetzen.
+
+**Tipp:** Im Slicer einen **Skirt mit mehreren Schichten** einstellen (OrcaSlicer: „Skirt-Höhe“ z. B. 4 Schichten). Dann druckt der Drucker nach der Pause zuerst den Skirt und spült dabei die letzten Reste der alten Farbe heraus, bevor er an die Labels geht.
 
 Falls die Pause nicht greift: Der Centauri Carbon nutzt Klipper, dann als eigenen G-Code an dieser Schicht `PAUSE` eintragen.
 

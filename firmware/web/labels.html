@@ -96,7 +96,7 @@ const T = {
     steps: (a, b) => [
       'Mit <b>' + a + '</b>em Filament starten.',
       'Im Slicer eine <b>Pause bei 0,4 mm</b> einfügen (vor Schicht 3). ElegooSlicer/OrcaSlicer: Vorschau → Schieberegler auf Schicht 3 → Rechtsklick → „Pause hinzufügen“. Nicht „Farbwechsel (M600)“.',
-      'Bei der Pause auf <b>' + b + '</b>es Filament wechseln und fortsetzen.',
+      'Bei der Pause auf <b>' + b + '</b>es Filament wechseln und so lange extrudieren, bis die neue Farbe sauber kommt. Faden an der Düse entfernen, dann fortsetzen. Tipp: Skirt mit mehreren Schichten spült Reste heraus.',
       'Label mit der Schrift nach vorne von rechts in das Modul schieben.',
     ],
     black: 'schwarz', white: 'weiß',
@@ -112,7 +112,7 @@ const T = {
     steps: (a, b) => [
       'Start with <b>' + a + '</b> filament.',
       'Add a <b>pause at 0.4 mm</b> in your slicer (before layer 3). ElegooSlicer/OrcaSlicer: preview → move the slider to layer 3 → right-click → "Add pause". Do not use "color change (M600)".',
-      'At the pause, switch to <b>' + b + '</b> filament and resume.',
+      'At the pause, switch to <b>' + b + '</b> filament and extrude until the new colour comes out clean. Remove the strand at the nozzle, then resume. Tip: a skirt with several layers purges the rest.',
       'Slide the label into the module from the right, text facing forward.',
     ],
     black: 'black', white: 'white',
