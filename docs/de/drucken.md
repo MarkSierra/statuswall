@@ -69,7 +69,7 @@ openscad -D 'label_text="Drucker"' -D 'variant="white"' -o Drucker.stl hardware/
 
 Das Label ist gleichzeitig der Diffusor für die LED. Es wird mit der Schrift nach unten gedruckt:
 
-1. Label-STL in den Slicer laden.
+1. Label-STL in den Slicer laden. Der Slicer zeigt es **einfarbig** an – das ist richtig so: Eine STL-Datei enthält keine Farben, die zweite Farbe entsteht erst durch den Filamentwechsel bei der Pause. Auch nach dem Einfügen der Pause bleibt die Vorschau einfarbig.
 2. **Pause bei 0,4 mm** einfügen (vor Schicht 3):
    - **ElegooSlicer / OrcaSlicer:** In der Vorschau den Schieberegler rechts auf Schicht 3 ziehen (Anzeige 0,6 mm), Rechtsklick → **„Pause hinzufügen“**. Nicht „Farbwechsel (M600)“ verwenden – das schneidet beim Centauri Carbon das Filament ab.
    - **PrusaSlicer / Bambu Studio:** ebenfalls Rechtsklick auf die Schicht → Pause.

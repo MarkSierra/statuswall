@@ -69,7 +69,7 @@ openscad -D 'label_text="Printer"' -D 'variant="white"' -o Printer.stl hardware/
 
 The label is also the diffuser for the LED. It is printed text face down:
 
-1. Load the label STL into the slicer.
+1. Load the label STL into the slicer. The slicer shows it in **one colour** – that is expected: an STL file contains no colours, the second colour only comes from the filament change at the pause. The preview stays single-coloured even after adding the pause.
 2. Add a **pause at 0.4 mm** (before layer 3):
    - **ElegooSlicer / OrcaSlicer:** in the preview, move the slider on the right to layer 3 (shown as 0.6 mm), right-click → **"Add pause"**. Do not use "color change (M600)" – on the Centauri Carbon it cuts the filament.
    - **PrusaSlicer / Bambu Studio:** right-click the layer → pause as well.
