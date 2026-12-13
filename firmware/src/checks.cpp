@@ -16,7 +16,7 @@ const uint16_t PING_WARN_MS = 150;
 const uint16_t HTTP_WARN_MS = 2000;
 const uint16_t TIMEOUT_MS = 3000;
 
-// ---------- Hilfsfunktionen ----------
+// ---------- helpers ----------
 
 std::vector<String> splitList(const String &s) {
   std::vector<String> out;
@@ -44,7 +44,7 @@ bool listContains(const String &list, const String &value) {
   return false;
 }
 
-// Host und Port aus "host:port" oder einer URL lesen
+// host and port from "host:port" or a URL
 bool splitHostPort(String s, String &host, uint16_t &port) {
   int scheme = s.indexOf("://");
   if (scheme >= 0) s = s.substring(scheme + 3);
@@ -57,7 +57,7 @@ bool splitHostPort(String s, String &host, uint16_t &port) {
   return port > 0;
 }
 
-// ---------- Ping (ICMP, über lwIP) ----------
+// ---------- ping (ICMP via lwIP) ----------
 
 struct PingCtx {
   SemaphoreHandle_t done;
@@ -75,7 +75,7 @@ void onPingSuccess(esp_ping_handle_t hdl, void *args) {
 void onPingTimeout(esp_ping_handle_t, void *) {}
 void onPingEnd(esp_ping_handle_t, void *args) { xSemaphoreGive(static_cast<PingCtx *>(args)->done); }
 
-// Gibt true zurück, wenn mindestens eine Antwort kam. avgMs = mittlere Antwortzeit.
+// true if at least one reply arrived. avgMs = average round-trip time.
 bool ping(const String &host, uint8_t count, uint32_t &avgMs) {
   avgMs = 0;
   IPAddress ip;
@@ -112,34 +112,34 @@ bool ping(const String &host, uint8_t count, uint32_t &avgMs) {
   return true;
 }
 
-// ---------- einzelne Prüfarten ----------
+// ---------- check types ----------
 
 CheckResult checkWlan() {
   CheckResult r;
   if (WiFi.status() != WL_CONNECTED) {
     r.health = Health::Fail;
-    r.detail = "nicht verbunden";
+    r.detail = "not_connected";
     return r;
   }
   uint32_t ms;
   IPAddress gw = WiFi.gatewayIP();
   if (ping(gw.toString(), 2, ms)) {
     r.health = WiFi.RSSI() < -80 ? Health::Warn : Health::Ok;
-    r.detail = String(WiFi.RSSI()) + " dBm";
+    r.detail = "dbm:" + String(WiFi.RSSI());
   } else {
     r.health = Health::Warn;
-    r.detail = "Router antwortet nicht";
+    r.detail = "router_no_reply";
   }
   return r;
 }
 
 CheckResult checkPing(const ModuleConfig &m) {
-  // Mehrere Adressen = Alternativen: eine Antwort reicht (z. B. 1.1.1.1 und 8.8.8.8)
+  // several addresses = alternatives: one reply is enough (e.g. 1.1.1.1 and 8.8.8.8)
   CheckResult r;
   auto hosts = splitList(m.target);
   if (hosts.empty()) {
     r.health = Health::Unknown;
-    r.detail = "keine Adresse";
+    r.detail = "no_address";
     return r;
   }
   uint16_t warn = m.warnMs ? m.warnMs : PING_WARN_MS;
@@ -147,12 +147,12 @@ CheckResult checkPing(const ModuleConfig &m) {
     uint32_t ms;
     if (ping(h, 3, ms)) {
       r.health = ms > warn ? Health::Warn : Health::Ok;
-      r.detail = String(ms) + " ms";
+      r.detail = "ms:" + String(ms);
       return r;
     }
   }
   r.health = Health::Fail;
-  r.detail = "keine Antwort";
+  r.detail = "no_reply";
   return r;
 }
 
@@ -160,7 +160,7 @@ CheckResult checkHttp(const ModuleConfig &m) {
   CheckResult r;
   String url = m.target;
   if (url.isEmpty()) {
-    r.detail = "keine Adresse";
+    r.detail = "no_address";
     return r;
   }
   if (url.indexOf("://") < 0) url = "http://" + url;
@@ -173,14 +173,14 @@ CheckResult checkHttp(const ModuleConfig &m) {
   bool ok;
   uint32_t start = millis();
   if (url.startsWith("https://")) {
-    secure.setInsecure();  // Erreichbarkeit zählt, nicht das Zertifikat
+    secure.setInsecure();  // reachability counts, not the certificate
     ok = http.begin(secure, url);
   } else {
     ok = http.begin(plain, url);
   }
   if (!ok) {
     r.health = Health::Fail;
-    r.detail = "ungültige Adresse";
+    r.detail = "invalid_address";
     return r;
   }
   int code = http.GET();
@@ -189,14 +189,14 @@ CheckResult checkHttp(const ModuleConfig &m) {
   uint16_t warn = m.warnMs ? m.warnMs : HTTP_WARN_MS;
   if (code <= 0) {
     r.health = Health::Fail;
-    r.detail = "nicht erreichbar";
+    r.detail = "unreachable";
   } else if (code >= 500) {
     r.health = Health::Fail;
-    r.detail = "Fehler " + String(code);
+    r.detail = "http_error:" + String(code);
   } else {
-    // auch 401/403 heißt: der Dienst läuft
+    // 401/403 also means: the service is running
     r.health = ms > warn ? Health::Warn : Health::Ok;
-    r.detail = String(ms) + " ms";
+    r.detail = "ms:" + String(ms);
   }
   return r;
 }
@@ -206,7 +206,7 @@ CheckResult checkPort(const ModuleConfig &m) {
   String host;
   uint16_t port;
   if (!splitHostPort(m.target, host, port)) {
-    r.detail = "Format: adresse:port";
+    r.detail = "format_host_port";
     return r;
   }
   WiFiClient client;
@@ -216,10 +216,10 @@ CheckResult checkPort(const ModuleConfig &m) {
   client.stop();
   if (ok) {
     r.health = (m.warnMs && ms > m.warnMs) ? Health::Warn : Health::Ok;
-    r.detail = "offen";
+    r.detail = "open";
   } else {
     r.health = Health::Fail;
-    r.detail = "geschlossen";
+    r.detail = "closed";
   }
   return r;
 }
@@ -227,13 +227,13 @@ CheckResult checkPort(const ModuleConfig &m) {
 CheckResult checkHomeAssistant(const ModuleConfig &m, const AppConfig &cfg) {
   CheckResult r;
   if (cfg.haUrl.isEmpty() || cfg.haToken.isEmpty()) {
-    r.detail = "Home Assistant nicht eingerichtet";
+    r.detail = "ha_not_configured";
     return r;
   }
   String entity = m.target;
   entity.trim();
   if (entity.isEmpty()) {
-    r.detail = "keine Entität";
+    r.detail = "no_entity";
     return r;
   }
   HTTPClient http;
@@ -251,7 +251,7 @@ CheckResult checkHomeAssistant(const ModuleConfig &m, const AppConfig &cfg) {
   }
   if (!ok) {
     r.health = Health::Fail;
-    r.detail = "ungültige HA-Adresse";
+    r.detail = "invalid_ha_url";
     return r;
   }
   http.addHeader("Authorization", "Bearer " + cfg.haToken);
@@ -259,7 +259,7 @@ CheckResult checkHomeAssistant(const ModuleConfig &m, const AppConfig &cfg) {
   if (code != 200) {
     http.end();
     r.health = Health::Fail;
-    r.detail = code == 401 ? "Token ungültig" : code == 404 ? "Entität unbekannt" : "HA nicht erreichbar";
+    r.detail = code == 401 ? "token_invalid" : code == 404 ? "entity_unknown" : "ha_unreachable";
     return r;
   }
   JsonDocument filter;
@@ -269,7 +269,7 @@ CheckResult checkHomeAssistant(const ModuleConfig &m, const AppConfig &cfg) {
   http.end();
   if (err) {
     r.health = Health::Fail;
-    r.detail = "Antwort unlesbar";
+    r.detail = "bad_response";
     return r;
   }
   String state = doc["state"] | "";
@@ -281,16 +281,16 @@ CheckResult checkHomeAssistant(const ModuleConfig &m, const AppConfig &cfg) {
   } else {
     r.health = Health::Fail;
   }
-  r.detail = state;
+  r.detail = "state:" + state;
   return r;
 }
 
 CheckResult checkMulti(const ModuleConfig &m) {
-  // Mehrere Geräte, z. B. Kameras: alle da = grün, einige weg = gelb, alle weg = rot
+  // several devices, e.g. cameras: all up = green, some down = yellow, all down = red
   CheckResult r;
   auto hosts = splitList(m.target);
   if (hosts.empty()) {
-    r.detail = "keine Geräte";
+    r.detail = "no_devices";
     return r;
   }
   size_t up = 0;
@@ -301,17 +301,17 @@ CheckResult checkMulti(const ModuleConfig &m) {
   if (up == hosts.size()) r.health = Health::Ok;
   else if (up == 0) r.health = Health::Fail;
   else r.health = Health::Warn;
-  r.detail = String(up) + " von " + String(hosts.size());
+  r.detail = "count:" + String(up) + "/" + String(hosts.size());
   return r;
 }
 
-// ---------- Prüf-Aufgabe ----------
+// ---------- background check task ----------
 
-// Abhängigkeiten auflösen: fällt ein Modul aus (oder ist selbst grau), werden abhängige grau.
+// dependencies: if a module fails (or is grey itself), modules depending on it turn grey
 void applyDependencies(const std::vector<ModuleConfig> &mods) {
   auto &all = Status::all();
   for (const auto &m : mods) all[m.id].shown = all[m.id].raw;
-  // mehrere Durchgänge für Ketten (WLAN -> Internet -> E-Mail)
+  // several passes for chains (WiFi -> Internet -> e-mail)
   for (size_t pass = 0; pass < mods.size(); pass++) {
     bool changed = false;
     for (const auto &m : mods) {
@@ -346,7 +346,7 @@ void checkTask(void *) {
     first = false;
     lastRun = millis();
 
-    // veraltete Einträge entfernen
+    // remove entries of deleted modules
     Status::lock();
     auto &all = Status::all();
     for (auto it = all.begin(); it != all.end();) {
@@ -363,7 +363,7 @@ void checkTask(void *) {
         res = Checks::run(m, cfg);
       } else {
         res.health = Health::Fail;
-        res.detail = "kein WLAN";
+        res.detail = "no_wifi";
       }
       Status::lock();
       ModuleStatus &st = Status::all()[m.id];
@@ -371,7 +371,7 @@ void checkTask(void *) {
       st.detail = res.detail;
       if (res.health == Health::Fail) {
         if (st.fails < 255) st.fails++;
-        // erst nach mehreren Fehlschlägen rot, damit kurze Aussetzer nicht flackern
+        // red only after several failures so short drop-outs do not flicker
         if (st.fails >= cfg.failsBeforeRed || st.raw == Health::Unknown || m.type == CheckType::Wlan) st.raw = Health::Fail;
       } else {
         st.fails = 0;
@@ -381,7 +381,7 @@ void checkTask(void *) {
       Status::unlock();
       vTaskDelay(pdMS_TO_TICKS(20));
       if (Status::takeCheckRequest()) {
-        // Neue Konfiguration oder "Jetzt prüfen": Durchlauf neu starten
+        // new configuration or "check now": restart the round
         Status::requestCheck();
         break;
       }
@@ -403,7 +403,7 @@ CheckResult run(const ModuleConfig &m, const AppConfig &cfg) {
     case CheckType::Multi: return checkMulti(m);
     default: {
       CheckResult r;
-      r.detail = "keine Prüfung";
+      r.detail = "no_check";
       return r;
     }
   }

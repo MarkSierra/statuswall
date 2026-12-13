@@ -1,314 +1,278 @@
-// StatusWall – alle Druckteile außer den Labels (siehe labels.scad)
+// StatusWall – all printed parts except the labels
+// (labels: label generator in the web UI / website, or labels.scad)
 //
-// Teil auswählen: in OpenSCAD oben unter "Customizer" oder per Kommandozeile:
-//   openscad -D 'part="modul"' -o modul.stl statuswall.scad
+// Choose a part in the OpenSCAD Customizer or on the command line:
+//   openscad -D 'part="module"' -o module.stl statuswall.scad
 //
-// Alle Maße in Millimetern. Die Werte unter "Gekaufte Teile" bitte mit den
-// eigenen Teilen nachmessen – vor allem die Magnet-Pogo-Stecker gibt es in
-// leicht unterschiedlichen Größen.
+// All dimensions in millimetres. Please measure the values under "Purchased parts"
+// on your own parts – magnetic pogo connectors in particular differ slightly in size.
+//
+// DE: Teil im Customizer auswählen. Werte unter "Purchased parts" mit den eigenen
+//     Teilen nachmessen (vor allem die Pogo-Stecker). Anleitung: docs/de/drucken.md
 
-/* [Teil] */
-// Welches Teil soll erzeugt werden?
-part = "modul"; // [modul, kopf, schiene, schiene_oben, fuss, testteil]
-// Anzahl Plätze bei der Schiene (1–5)
-plaetze = 5; // [1:1:5]
+/* [Part] */
+// Which part to generate
+part = "module"; // [module, head, rail, rail_top, foot, test_piece]
+// Number of slots of a rail segment (1–5)
+slots = 5; // [1:1:5]
+// Text on the front of the head
+head_text = "STATUSWALL";
 
-/* [Gekaufte Teile – nachmessen!] */
-// Pogo-Stecker: Breite der Stirnfläche (lange Seite)
-pogo_b = 12.0;
-// Pogo-Stecker: Tiefe der Stirnfläche (kurze Seite)
-pogo_t = 4.6;
-// Pogo-Stecker: wie weit die Stirnfläche über das Gehäuse hinausstehen darf (0 = bündig)
-pogo_ueberstand = 0.0;
-// ESP32-C3 Super Mini: Breite der Platine
-esp_b = 18.0;
-// ESP32-C3 Super Mini: Länge der Platine (ohne USB-Buchse)
+/* [Purchased parts – measure!] */
+// Pogo connector: width of the contact face (long side)
+pogo_w = 12.0;
+// Pogo connector: depth of the contact face (short side)
+pogo_d = 4.6;
+// ESP32-C3 Super Mini: board width
+esp_w = 18.0;
+// ESP32-C3 Super Mini: board length (without USB socket)
 esp_l = 22.6;
-// ESP32-C3 Super Mini: Dicke der Platine
-esp_d = 1.0;
-// LED-Streifen: Breite
-streifen_b = 10.0;
-// LED-Streifen: Länge eines Stücks mit einer LED (60 LEDs/m = 16,7 mm)
-streifen_l = 16.7;
+// ESP32-C3 Super Mini: board thickness
+esp_t = 1.0;
+// LED strip: width
+strip_w = 10.0;
+// LED strip: length of a piece with one LED (60 LEDs/m = 16.7 mm)
+strip_l = 16.7;
 
-/* [Passung] */
-// Spiel für Schiebe- und Steckverbindungen (bei zu strammen Teilen erhöhen)
-spiel = 0.25;
-// Klemmung des Steckzapfens (größer = fester)
-klemmung = 0.15;
+/* [Fit] */
+// Clearance for sliding and plug-in fits (increase if parts are too tight)
+clearance = 0.25;
+// Grip of the rail peg in the module (larger = tighter)
+peg_grip = 0.15;
+// Wall thickness of the light chamber (white housings: 2.4 or more, see docs)
+chamber_wall = 1.6;
 
 /* [Hidden] */
 $fn = 48;
 e = 0.01;
 
-// ---------- Grundmaße ----------
-B  = 100;      // Breite eines Moduls
-H  = 30;       // Höhe eines Moduls = Rastermaß der Schiene
-T  = 22;       // Tiefe eines Moduls (ohne Schiene)
-w  = 1.6;      // Wandstärke
+// ---------- base dimensions ----------
+W  = 100;      // module width
+H  = 30;       // module height = rail pitch
+D  = 22;       // module depth = total depth on the wall (rail sits inside the module)
+wall = 1.6;
 
-// Label-Kanal (Schwalbenschwanz, Label wird von rechts eingeschoben)
-lab_d   = 1.2;             // Dicke des Labels
-lab_h   = 20;              // Höhe des Labels (hinten)
-lab_hv  = lab_h - 2*lab_d; // Höhe des Labels vorne (45°-Fasen)
-kanal_x = 5;               // linker Anschlag
-front_w = 1.2;             // Frontwand hinter dem Label
-y_in    = lab_d + spiel + front_w; // ab hier beginnt der Innenraum
+// label channel (dovetail, label slides in from the right)
+lab_t   = 1.2;               // label thickness
+lab_h   = 20;                // label height at the back
+lab_hf  = lab_h - 2*lab_t;   // label height at the front (45° edges)
+chan_x  = 5;                 // left stop
+front_t = 1.2;               // front wall behind the label
+y_in    = lab_t + clearance + front_t;  // interior starts here
 
-// LED-Fenster und Lichtkammer
-fen_x  = kanal_x + 10;     // Mitte des LED-Fensters (passt zum Kreis auf dem Label)
-fen_d  = 11;               // Fensterdurchmesser
-kam_i  = 11.5;             // Lichtkammer innen
-kam_l  = 6;                // Länge der Lichtkammer bis zum Anschlag
-led_l  = 7;                // Öffnung im Anschlag für die LED (5x5 mm)
+// LED window and light chamber
+win_x   = chan_x + 10;       // centre of the LED window (matches the circle on the label)
+win_d   = 11;
+cham_i  = 11.5;              // light chamber inside
+cham_l  = 6;                 // length up to the LED stop
+led_o   = 7;                 // opening in the stop for the 5x5 mm LED
 
-// Pogo-Stecker-Position (gleich bei Kopf und Modulen, damit alles fluchtet)
-pogo_x = 34;
+// pogo connector position (same for head and modules so everything lines up)
+pogo_x = 30;
 pogo_y = 11;
 
-// Rückensteg mit Tasche für den Steckzapfen der Schiene
-steg_b = 20;
-steg_x = B/2 - steg_b/2;
-zap_b  = 12;               // Steckzapfen Breite
-zap_h  = 6;                // Steckzapfen Höhe
-zap_l  = 5.5;              // Steckzapfen Länge
-tasche_tiefe = 7;
+// rail and the channel for it in the back of the head and the modules
+R_w = 20;                    // rail width
+R_t = 7;                     // rail thickness
+rail_cl = 0.3;               // clearance around the rail
+ch_w = R_w + 2*rail_cl;      // channel width
+ch_d = R_t + rail_cl;        // channel depth
+cable_w = 4.6;               // cable channel in the back of the rail (USB cable)
+cable_t = 4.2;
+cable_x = 1.2;
+dove_neck = 6;
+dove_head = 10;
+dove_l = 7;
 
-// Schiene
-S_b = steg_b;              // Breite
-S_t = 7;                   // Dicke
-kabel_b = 4.6;             // Kabelkanal hinten (für USB-Kabel)
-kabel_t = 4.2;
-kabel_x = 1.2;
-schwalbe_hals = 6;
-schwalbe_kopf = 10;
-schwalbe_l = 7;
+// peg on the rail, pocket in the module
+peg_w = 12;
+peg_h = 6;
+peg_l = 5.5;
+pocket_depth = 6.5;
 
 // ======================================================================
-// Hilfsformen
+// helpers
 // ======================================================================
 
-// Trapez-Prisma für den Label-Kanal: entlang X, Querschnitt in Y/Z
-module label_profil(laenge, zusatz=0) {
-    hv = lab_hv + 2*zusatz;
-    hh = lab_h  + 2*zusatz;
-    d  = lab_d + zusatz;
-    rotate([90,0,90])
-        linear_extrude(laenge)
-            polygon([[0, H/2-hv/2], [0, H/2+hv/2], [d, H/2+hh/2], [d, H/2-hh/2]]);
+// trapezoid prism for the label channel: along X, cross-section in Y/Z
+module label_profile(len, extra=0) {
+    hf = lab_hf + 2*extra;
+    hb = lab_h  + 2*extra;
+    t  = lab_t + extra;
+    rotate([90,0,90]) linear_extrude(len)
+        polygon([[0, H/2-hf/2], [0, H/2+hf/2], [t, H/2+hb/2], [t, H/2-hb/2]]);
 }
 
-// Durchbruch + Kragen für einen Pogo-Stecker in Boden oder Decke
-module pogo_loch(z0, nach_oben) {
-    translate([pogo_x - pogo_b/2 - spiel, pogo_y - pogo_t/2 - spiel, z0 - e])
-        cube([pogo_b + 2*spiel, pogo_t + 2*spiel, w + 2*e + (nach_oben ? 0 : 0)]);
+// cut-out and collar for a pogo connector in the floor (top=false) or ceiling (top=true)
+module pogo_hole(z0) {
+    translate([pogo_x - pogo_w/2 - clearance, pogo_y - pogo_d/2 - clearance, z0 - e])
+        cube([pogo_w + 2*clearance, pogo_d + 2*clearance, wall + 2*e]);
 }
-module pogo_kragen(z0, nach_oben) {
+module pogo_collar(z0, top) {
     k = 1.2; hk = 4;
-    translate([pogo_x - pogo_b/2 - spiel - k, pogo_y - pogo_t/2 - spiel - k,
-               nach_oben ? z0 - hk : z0])
+    translate([pogo_x - pogo_w/2 - clearance - k, pogo_y - pogo_d/2 - clearance - k, top ? z0 - hk : z0])
         difference() {
-            cube([pogo_b + 2*spiel + 2*k, pogo_t + 2*spiel + 2*k, hk + w]);
-            translate([k, k, -e]) cube([pogo_b + 2*spiel, pogo_t + 2*spiel, hk + w + 2*e]);
+            cube([pogo_w + 2*clearance + 2*k, pogo_d + 2*clearance + 2*k, hk + wall]);
+            translate([k, k, -e]) cube([pogo_w + 2*clearance, pogo_d + 2*clearance, hk + wall + 2*e]);
         }
 }
 
-// Grundkörper, der bei Kopf und Modul gleich ist
-module gehaeuse_grund(pogo_oben = true) {
+// shell shared by head and module: open at the back, with a channel for the rail
+module housing(pogo_top = true) {
+    cx0 = W/2 - ch_w/2;              // channel
+    floor_y = D - ch_d;              // face the rail rests on
     difference() {
         union() {
             difference() {
-                cube([B, T, H]);
-                // Innenraum, hinten offen
-                translate([w, y_in, w]) cube([B - 2*w, T, H - 2*w]);
+                cube([W, D, H]);
+                translate([wall, y_in, wall]) cube([W - 2*wall, D, H - 2*wall]);
             }
-            // Rückensteg
-            translate([steg_x, T - 2, 0]) cube([steg_b, 2, H]);
-            // Hülse für die Steckzapfen-Tasche
-            translate([B/2 - zap_b/2 - spiel - 1.2, T - tasche_tiefe, H/2 - zap_h/2 - spiel - 1.2])
-                cube([zap_b + 2*spiel + 2.4, tasche_tiefe, zap_h + 2*spiel + 2.4]);
-            // Kragen der Pogo-Stecker
-            pogo_kragen(0, false);
-            if (pogo_oben) pogo_kragen(H - w, true);
+            // channel: two side walls and a floor plate
+            translate([cx0 - wall, floor_y - wall, 0]) cube([ch_w + 2*wall, wall, H]);
+            for (x = [cx0 - wall, cx0 + ch_w]) translate([x, floor_y - wall, 0]) cube([wall, ch_d + wall, H]);
+            // sleeve for the peg pocket
+            translate([W/2 - peg_w/2 - clearance - 1.2, floor_y - pocket_depth - 1.2, H/2 - peg_h/2 - clearance - 1.2])
+                cube([peg_w + 2*clearance + 2.4, pocket_depth + 1.2, peg_h + 2*clearance + 2.4]);
+            pogo_collar(0, false);
+            if (pogo_top) pogo_collar(H - wall, true);
         }
-        // Tasche für den Steckzapfen
-        translate([B/2 - zap_b/2 - spiel/2 + klemmung, T - tasche_tiefe - e, H/2 - zap_h/2 - spiel/2 + klemmung])
-            cube([zap_b + spiel - 2*klemmung, tasche_tiefe + 2*e, zap_h + spiel - 2*klemmung]);
-        // Pogo-Durchbrüche unten und oben
-        pogo_loch(0, false);
-        if (pogo_oben) pogo_loch(H - w, true);
+        // the channel itself (open at the back, top and bottom)
+        translate([cx0, floor_y, -e]) cube([ch_w, ch_d + e, H + 2*e]);
+        // peg pocket
+        translate([W/2 - peg_w/2 - clearance/2 + peg_grip, floor_y - pocket_depth, H/2 - peg_h/2 - clearance/2 + peg_grip])
+            cube([peg_w + clearance - 2*peg_grip, pocket_depth + e, peg_h + clearance - 2*peg_grip]);
+        pogo_hole(0);
+        if (pogo_top) pogo_hole(H - wall);
     }
 }
 
 // ======================================================================
-// Modul
+// module
 // ======================================================================
-module modul() {
+module status_module() {
     difference() {
         union() {
-            gehaeuse_grund();
-            // Lichtkammer: Rohr vom Fenster nach hinten, dann Anschlag, dann Tasche für das Streifenstück
-            translate([fen_x - kam_i/2 - w, y_in - e, H/2 - kam_i/2 - w])
-                cube([kam_i + 2*w, kam_l + e, kam_i + 2*w]);
-            translate([fen_x - streifen_b/2 - spiel - w, y_in + kam_l - e, H/2 - streifen_l/2 - spiel - w])
-                cube([streifen_b + 2*spiel + 2*w, 1.2 + 3 + e, streifen_l + 2*spiel + 2*w]);
+            housing();
+            // light chamber: tube from the window to the LED stop, then a pocket for the strip piece
+            translate([win_x - cham_i/2 - chamber_wall, y_in - e, H/2 - cham_i/2 - chamber_wall])
+                cube([cham_i + 2*chamber_wall, cham_l + e, cham_i + 2*chamber_wall]);
+            translate([win_x - strip_w/2 - clearance - chamber_wall, y_in + cham_l - e, H/2 - strip_l/2 - clearance - chamber_wall])
+                cube([strip_w + 2*clearance + 2*chamber_wall, 1.2 + 3 + e, strip_l + 2*clearance + 2*chamber_wall]);
         }
-        // Label-Kanal
-        translate([kanal_x, -e, 0]) label_profil(B, spiel);
-        // LED-Fenster durch die Frontwand
-        translate([fen_x, lab_d - e, H/2]) rotate([-90,0,0]) cylinder(d = fen_d, h = front_w + 3*e + spiel);
-        // Innenraum der Lichtkammer
-        translate([fen_x - kam_i/2, y_in - 2*e, H/2 - kam_i/2]) cube([kam_i, kam_l + 3*e, kam_i]);
-        // Öffnung im Anschlag für die LED
-        translate([fen_x - led_l/2, y_in + kam_l - 2*e, H/2 - led_l/2]) cube([led_l, 1.2 + 4*e, led_l]);
-        // Tasche für das Streifenstück (wird von hinten eingesetzt)
-        translate([fen_x - streifen_b/2 - spiel, y_in + kam_l + 1.2, H/2 - streifen_l/2 - spiel])
-            cube([streifen_b + 2*spiel, 3 + e, streifen_l + 2*spiel]);
+        translate([chan_x, -e, 0]) label_profile(W, clearance);
+        translate([win_x, lab_t - e, H/2]) rotate([-90,0,0]) cylinder(d = win_d, h = front_t + 3*e + clearance);
+        translate([win_x - cham_i/2, y_in - 2*e, H/2 - cham_i/2]) cube([cham_i, cham_l + 3*e, cham_i]);
+        translate([win_x - led_o/2, y_in + cham_l - 2*e, H/2 - led_o/2]) cube([led_o, 1.2 + 4*e, led_o]);
+        // pocket for the strip piece, inserted from the back
+        translate([win_x - strip_w/2 - clearance, y_in + cham_l + 1.2, H/2 - strip_l/2 - clearance])
+            cube([strip_w + 2*clearance, 3 + e, strip_l + 2*clearance]);
     }
 }
 
 // ======================================================================
-// Kopf (ESP32-C3 Super Mini, USB-C oben)
+// head (ESP32-C3 Super Mini, USB-C at the top)
 // ======================================================================
-esp_x = 70;        // Mitte der Platine
-esp_y = 9;         // Vorderkante der Platine
-module kopf() {
-    nut = esp_d + 0.4;
-    pfosten = 3;
-    unten = H - w - 0.3 - esp_l;     // Unterkante der Platine
+esp_x = 73;        // centre of the board
+esp_y = 6;         // front side of the board
+module head() {
+    slot = esp_t + 0.4;
+    post = 3;
+    bottom = H - wall - 0.3 - esp_l;     // lower edge of the board
     difference() {
         union() {
-            gehaeuse_grund(pogo_oben = false);
-            // Front ohne Label-Kanal: volle Front
-            cube([B, y_in, H]);
-            // zwei Pfosten mit Nut, in die die Platine von hinten-oben eingeschoben wird
+            housing(pogo_top = false);
+            cube([W, y_in, H]);           // plain front, no label channel
             for (s = [-1, 1])
-                translate([esp_x + s*(esp_b/2 + pfosten/2 - 0.6) - pfosten/2, esp_y - 1.5, w - e])
-                    cube([pfosten, nut + 3, H - 2*w + 2*e]);
-            // Auflage unter der Platine
-            translate([esp_x - esp_b/2, esp_y - 1.5, w - e]) cube([esp_b, nut + 3, unten - w + e]);
+                translate([esp_x + s*(esp_w/2 + post/2 - 0.6) - post/2, esp_y - 1.5, wall - e])
+                    cube([post, slot + 3, H - 2*wall + 2*e]);
+            translate([esp_x - esp_w/2, esp_y - 1.5, wall - e]) cube([esp_w, slot + 3, bottom - wall + e]);
         }
-        // Nut in den Pfosten (Platine wird von oben eingeschoben)
-        translate([esp_x - esp_b/2 - 0.2, esp_y, unten]) cube([esp_b + 0.4, nut, H]);
-        // Öffnung in der Decke: Platine von oben einsetzen, USB-C-Buchse schaut oben heraus.
-        // Bauteilseite (mit USB-Buchse) zeigt nach hinten.
-        translate([esp_x - esp_b/2 - 0.2, esp_y, H - w - 1]) cube([esp_b + 0.4, esp_d + 3.6, w + 2]);
-        // Schriftzug vorne, 0,6 mm tief
-        translate([B/2, -e, H/2]) rotate([90,0,0])
-            translate([0,0,-0.6 - e]) linear_extrude(0.6 + 2*e)
-                text("STATUSWALL", size = 5.5, font = "Liberation Sans:style=Bold",
-                     halign = "center", valign = "center", spacing = 1.25);
+        // slot in the posts: the board is pushed in from the top
+        translate([esp_x - esp_w/2 - 0.2, esp_y, bottom]) cube([esp_w + 0.4, slot, H]);
+        // opening in the ceiling; component side (with the USB socket) faces the back
+        translate([esp_x - esp_w/2 - 0.2, esp_y, H - wall - 1]) cube([esp_w + 0.4, esp_t + 3.6, wall + 2]);
+        // engraved text on the front, 0.6 mm deep
+        translate([W/2, -e, H/2]) rotate([90,0,0]) translate([0,0,-0.6 - e]) linear_extrude(0.6 + 2*e)
+            text(head_text, size = 5.5, font = "Liberation Sans:style=Bold", halign = "center", valign = "center", spacing = 1.25);
     }
 }
 
 // ======================================================================
-// Schiene (Plätze 1–5), steckbar per Schwalbenschwanz
+// rail segment (1–5 slots), joined by a dovetail
 // ======================================================================
-module schwalbe(z0, zusatz=0) {
-    // Zapfen in der X/Z-Ebene, durch die ganze Dicke
+module dovetail(z0, extra=0) {
     translate([0, -e, 0]) rotate([90,0,0]) mirror([0,0,1])
-        linear_extrude(S_t + 2*e)
-            polygon([[S_b/2 - schwalbe_hals/2 - zusatz, z0 - e],
-                     [S_b/2 + schwalbe_hals/2 + zusatz, z0 - e],
-                     [S_b/2 + schwalbe_kopf/2 + zusatz, z0 + schwalbe_l + zusatz],
-                     [S_b/2 - schwalbe_kopf/2 - zusatz, z0 + schwalbe_l + zusatz]]);
+        linear_extrude(R_t + 2*e)
+            polygon([[R_w/2 - dove_neck/2 - extra, z0 - e], [R_w/2 + dove_neck/2 + extra, z0 - e],
+                     [R_w/2 + dove_head/2 + extra, z0 + dove_l + extra], [R_w/2 - dove_head/2 - extra, z0 + dove_l + extra]]);
 }
 
-module steckzapfen() {
-    // Zapfen ragt nach vorne (-Y) aus der Schiene, leicht keilförmig für Klemmung
+module peg() {
+    // points forward (-Y), slightly tapered for a clamping fit
     hull() {
-        translate([S_b/2 - zap_b/2, -e, -zap_h/2]) cube([zap_b, e, zap_h]);
-        translate([S_b/2 - zap_b/2 + 0.3, -zap_l, -zap_h/2 + 0.3]) cube([zap_b - 0.6, e, zap_h - 0.6]);
+        translate([R_w/2 - peg_w/2, -e, -peg_h/2]) cube([peg_w, e, peg_h]);
+        translate([R_w/2 - peg_w/2 + 0.3, -peg_l, -peg_h/2 + 0.3]) cube([peg_w - 0.6, e, peg_h - 0.6]);
     }
 }
 
-module schiene(n = 5, oben = false) {
+module rail(n = 5, top = false) {
     L = n * H;
     difference() {
         union() {
-            cube([S_b, S_t, L]);
-            for (i = [0 : n - 1]) translate([0, 0, i*H + H/2]) steckzapfen();
-            if (!oben) schwalbe(L);
+            cube([R_w, R_t, L]);
+            for (i = [0 : n - 1]) translate([0, 0, i*H + H/2]) peg();
+            if (!top) dovetail(L);
         }
-        // Aufnahme für den Schwalbenschwanz des nächsten Stücks oben drüber (unten am Teil)
-        schwalbe(0, spiel);
-        // Kabelkanal hinten
-        translate([kabel_x, S_t - kabel_t, -e]) cube([kabel_b, kabel_t + e, L + 2*e]);
-        // Schraublöcher mit Senkung vorne (zwischen den Plätzen)
-        for (i = [1 : max(1, n - 1)])
+        dovetail(0, clearance);                                       // socket for the segment below
+        translate([cable_x, R_t - cable_t, -e]) cube([cable_w, cable_t + e, L + 2*e]);   // cable channel
+        for (i = [1 : max(1, n - 1)])                                // countersunk screw holes between slots
             let(z = (n == 1) ? H/2 + 9 : i*H)
-            translate([S_b - 6, 0, z]) {
-                rotate([-90,0,0]) translate([0,0,-e]) cylinder(d = 3.6, h = S_t + 2*e);
+            translate([R_w - 6, 0, z]) {
+                rotate([-90,0,0]) translate([0,0,-e]) cylinder(d = 3.6, h = R_t + 2*e);
                 rotate([-90,0,0]) translate([0,0,-e]) cylinder(d1 = 7.2, d2 = 3.6, h = 1.8);
             }
     }
 }
 
 // ======================================================================
-// Standfuß für den Schreibtisch
+// desk foot
 // ======================================================================
-fuss_b = 120;
-fuss_t = 95;
-fuss_h = 10;
-neigung = 10;
-module fuss() {
-    stummel = H;            // Fußstück unter dem ersten Modul
-    sy = 38;                // Abstand Vorderkante -> Vorderseite Schiene
+foot_w = 120;
+foot_d = 95;
+foot_h = 10;
+tilt = 10;
+module foot() {
+    stub = H;               // blank slot below the first module
+    sy = 38;                // front edge -> front of the rail
     difference() {
         union() {
-            // Grundplatte mit runden Ecken
-            hull() for (x = [6, fuss_b - 6], y = [6, fuss_t - 6])
-                translate([x, y, 0]) cylinder(r = 6, h = fuss_h);
-            // geneigtes Schienenstück mit Schwalbenschwanz oben
-            translate([fuss_b/2 - S_b/2, sy, fuss_h - 2])
-                rotate([-neigung, 0, 0]) {
-                    cube([S_b, S_t, stummel + 2]);
-                    schwalbe(stummel + 2);
-                    // Stützkeil hinten
-                    translate([0, S_t - e, 0]) hull() {
-                        cube([S_b, e, stummel]);
-                        cube([S_b, 14, e]);
-                    }
-                }
+            hull() for (x = [6, foot_w - 6], y = [6, foot_d - 6]) translate([x, y, 0]) cylinder(r = 6, h = foot_h);
+            translate([foot_w/2 - R_w/2, sy, foot_h - 2]) rotate([-tilt, 0, 0]) {
+                cube([R_w, R_t, stub + 2]);
+                dovetail(stub + 2);
+                translate([0, R_t - e, 0]) hull() { cube([R_w, e, stub]); cube([R_w, 14, e]); }   // support wedge
+            }
         }
-        // Gewichtsfach von unten (z. B. Muttern, Münzen)
-        translate([12, 8, -e]) cube([fuss_b - 24, 26, fuss_h - 2]);
-        // Kabelkanal: hinten an der Schiene herunter und nach hinten raus
-        translate([fuss_b/2 - S_b/2 + kabel_x, sy, fuss_h - 2])
-            rotate([-neigung, 0, 0]) translate([0, S_t - kabel_t, -10]) cube([kabel_b, kabel_t + 20, stummel + 20]);
-        translate([fuss_b/2 - S_b/2 + kabel_x, sy, fuss_h - kabel_t - 1]) cube([kabel_b, fuss_t, kabel_t + 2]);
-        // Unterseite plan schneiden
-        translate([-50, -50, -50]) cube([fuss_b + 100, fuss_t + 100, 50]);
+        translate([12, 8, -e]) cube([foot_w - 24, 26, foot_h - 2]);                          // weight pocket
+        translate([foot_w/2 - R_w/2 + cable_x, sy, foot_h - 2])                              // cable channel
+            rotate([-tilt, 0, 0]) translate([0, R_t - cable_t, -10]) cube([cable_w, cable_t + 20, stub + 20]);
+        translate([foot_w/2 - R_w/2 + cable_x, sy, foot_h - cable_t - 1]) cube([cable_w, foot_d, cable_t + 2]);
+        translate([-50, -50, -50]) cube([foot_w + 100, foot_d + 100, 50]);
     }
 }
 
-// ======================================================================
-// Testteil: prüft Label-Kanal, Steckzapfen und Pogo-Ausschnitt mit wenig Filament
-// ======================================================================
-// Linker Teil eines Moduls (Label-Kanal, LED-Fenster, Pogo-Ausschnitte, Zapfen-Tasche).
-// Zusammen mit einem Schienenstück mit 1 Platz und einem Label lässt sich die Passung prüfen.
-module testteil() {
-    intersection() {
-        modul();
-        translate([-1, -1, -1]) cube([62, T + 2, H + 2]);
-    }
+// left part of a module: label channel, LED window, pogo cut-outs, rail channel and peg pocket.
+// Print it with a 1-slot rail and a label to check the fit with little filament.
+module test_piece() {
+    intersection() { status_module(); translate([-1, -1, -1]) cube([64, D + 2, H + 2]); }
 }
 
 // ======================================================================
-// Ausgabe in Druckausrichtung
+// output in print orientation
 // ======================================================================
-if (part == "modul") {
-    // Front nach unten: glatte Vorderseite, Label-Kanal ohne Stützen
-    rotate([90, 0, 0]) modul();
-} else if (part == "kopf") {
-    rotate([90, 0, 0]) kopf();
-} else if (part == "schiene") {
-    // Rückseite nach unten, Zapfen zeigen nach oben
-    rotate([-90, 0, 0]) translate([0, -S_t, 0]) schiene(plaetze, false);
-} else if (part == "schiene_oben") {
-    rotate([-90, 0, 0]) translate([0, -S_t, 0]) schiene(plaetze, true);
-} else if (part == "fuss") {
-    fuss();
-} else if (part == "testteil") {
-    rotate([90, 0, 0]) testteil();
-}
+if (part == "module") rotate([90, 0, 0]) status_module();          // front down: smooth front, no supports
+else if (part == "head") rotate([90, 0, 0]) head();
+else if (part == "rail") rotate([-90, 0, 0]) translate([0, -R_t, 0]) rail(slots, false);   // back down
+else if (part == "rail_top") rotate([-90, 0, 0]) translate([0, -R_t, 0]) rail(slots, true);
+else if (part == "foot") foot();
+else if (part == "test_piece") rotate([90, 0, 0]) test_piece();

@@ -1,5 +1,5 @@
-// StatusWall – Statusanzeige für Internet, WLAN, Home Assistant & Co.
-// Eigene Firmware für ESP32-C3 mit WS2812B-LEDs und Weboberfläche.
+// StatusWall – status display for internet, WiFi, Home Assistant & co.
+// Firmware for ESP32-C3 with WS2812B LEDs and a web interface.
 
 #include <Arduino.h>
 

@@ -1,0 +1,81 @@
+# Printing
+
+*Deutsch: [drucken.md](../de/drucken.md)*
+
+The parts are in `hardware/stl/` and already oriented for printing – **do not rotate** them in the slicer. Labels are made with the **label generator** (see below).
+
+## 1. Measure first, then print the test piece
+
+Magnetic pogo connectors come in slightly different sizes. Before printing everything:
+
+1. Measure the contact face of a pogo connector (long and short side).
+2. If it differs from **12.0 × 4.6 mm**: open `hardware/statuswall.scad` in [OpenSCAD](https://openscad.org), change `pogo_w` and `pogo_d` under "Purchased parts" in the Customizer and export the STLs again (`hardware/render_all.sh`, or choose the part in the Customizer → F6 → Export).
+3. Print **`stl/test_piece.stl`** (the left part of a module), plus **`stl/rail_top_1.stl`** and one label.
+4. Check:
+   - Does the label slide in from the right and stay in place? Too tight → increase `clearance`; too loose → make the label with `hardware/labels.scad` and `grip = 0.05`.
+   - Does the test piece sit on the rail and does the peg hold? Too tight/loose → decrease/increase `peg_grip`.
+   - Does the pogo connector fit its cut-out?
+
+## 2. Print settings (Elegoo Centauri Carbon and similar)
+
+| | Housings, head, rail, foot | Labels |
+|---|---|---|
+| Material | PLA or PETG, matte | PLA in black and white |
+| Layer height | 0.2 mm | **0.2 mm** (important for the pause) |
+| Walls | 3 | 2 |
+| Infill | 20 % | 100 % |
+| Supports | **none** | none |
+| Orientation | as in the file: modules and head front face down, rail back face down | text face down |
+
+All parts fit on a 256 × 256 mm bed. Several modules can be printed side by side in one go.
+
+### Black or white?
+
+Housings and labels come in two colour variants – to match your wall:
+
+- **Black:** black housing, black label with white text.
+- **White:** white housing, white label with black text. Good for white walls.
+
+With white housings the LED shines a little through the plastic. To prevent that: set `chamber_wall = 2.4` in `statuswall.scad` and colour the inside of the light chamber with a black marker (or line it with a piece of black tape).
+
+## 3. Which parts?
+
+| File | Qty |
+|---|---|
+| `head.stl` | 1 (head with the ESP32) |
+| `module.stl` | 1 per module |
+| `rail_top_N.stl` | 1 – the top rail segment (no dovetail on top), N = number of slots |
+| `rail_N.stl` | further rail segments below, N = 1–5 slots |
+| `foot.stl` | desk version only |
+| `test_piece.stl` | fit test, see above |
+
+**Counting slots:** the head also takes a slot. Head + 7 modules = 8 slots, e.g. `rail_top_5.stl` + `rail_3.stl`.
+
+The rail disappears completely in a channel in the back of the head and the modules – the StatusWall sits flat on the wall (22 mm deep). Rail segments join with a dovetail: the tab on top of the lower segment goes into the slot at the bottom of the segment above.
+
+## 4. Labels
+
+### Label generator (recommended)
+
+The label generator runs in your browser – in the web interface of your StatusWall ("Labels" at the top, or "Create label" in a module) or on the project website. Type the names (one per line), choose the colour, **Download STL**. Up to 20 labels fit into one file and are printed together.
+
+Without internet and without a StatusWall, use OpenSCAD: open `hardware/labels.scad`, enter text and variant in the Customizer, export. Or on the command line:
+
+```bash
+openscad -D 'label_text="Printer"' -D 'variant="white"' -o Printer.stl hardware/labels.scad
+```
+
+### Printing with a colour change
+
+The label is also the diffuser for the LED. It is printed text face down:
+
+1. Load the label STL into the slicer.
+2. Add a **pause at 0.4 mm** (before layer 3):
+   - **ElegooSlicer / OrcaSlicer:** in the preview, move the slider on the right to layer 3 (shown as 0.6 mm), right-click → **"Add pause"**. Do not use "color change (M600)" – on the Centauri Carbon it cuts the filament.
+   - **PrusaSlicer / Bambu Studio:** right-click the layer → pause as well.
+3. Start with the **first colour**: black variant → black filament, white variant → white filament.
+4. At the pause, switch to the **second colour** (white or black) and resume.
+
+If the pause does not work: the Centauri Carbon runs Klipper, so add `PAUSE` as custom G-code at that layer.
+
+The text ends up 0.4 mm recessed. In the white variant only the thin white layer sits behind the LED circle – that is where the LED shines through.

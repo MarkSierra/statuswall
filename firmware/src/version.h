@@ -1,5 +1,5 @@
 #pragma once
-// SW_VERSION wird beim Build gesetzt (Umgebungsvariable SW_VERSION, siehe platformio.ini)
+// SW_VERSION is set at build time (environment variable SW_VERSION, see platformio.ini)
 #ifndef SW_VERSION
 #define SW_VERSION ""
 #endif

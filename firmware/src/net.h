@@ -2,11 +2,11 @@
 #include <Arduino.h>
 
 namespace Net {
-// Verbindet mit dem gespeicherten WLAN; ohne Zugangsdaten startet der Einrichtungs-Hotspot.
+// connects to the stored WiFi; without credentials the setup hotspot starts
 void begin();
 void loop();
 bool hasCredentials();
-bool setupActive();  // Hotspot "StatusWall-Setup" läuft
+bool setupActive();  // hotspot "StatusWall-Setup" is running
 String setupSsid();
 void saveCredentials(const String &ssid, const String &password);
 void clearCredentials();

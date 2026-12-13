@@ -23,7 +23,7 @@ bool fromSetupNetwork() {
   return Net::setupActive() && server.client().localIP() == WiFi.softAPIP();
 }
 
-// Passwortschutz (Benutzername "admin"), im Einrichtungs-Hotspot nicht nötig
+// password protection (user "admin"), not needed in the setup hotspot
 bool authorized() {
   if (fromSetupNetwork()) return true;
   Config::lock();
@@ -50,12 +50,12 @@ void sendError(int code, const String &msg) {
 
 bool parseBody(JsonDocument &doc) {
   if (!server.hasArg("plain")) {
-    sendError(400, "Leere Anfrage");
+    sendError(400, "Empty request");
     return false;
   }
   DeserializationError err = deserializeJson(doc, server.arg("plain"));
   if (err) {
-    sendError(400, String("Ungültiges JSON: ") + err.c_str());
+    sendError(400, String("Invalid JSON: ") + err.c_str());
     return false;
   }
   return true;
@@ -67,7 +67,7 @@ void sendAsset(const uint8_t *data, size_t len) {
   server.send_P(200, "text/html; charset=utf-8", reinterpret_cast<const char *>(data), len);
 }
 
-// ---------- Seiten ----------
+// ---------- pages ----------
 
 void handleRoot() {
   if (fromSetupNetwork() || !Net::hasCredentials()) {
@@ -78,14 +78,16 @@ void handleRoot() {
   sendAsset(INDEX_HTML, INDEX_HTML_LEN);
 }
 
+void handleLabels() { sendAsset(LABELS_HTML, LABELS_HTML_LEN); }
+
 void handleNotFound() {
   if (Net::setupActive() && fromSetupNetwork()) {
-    // Captive Portal: Handys öffnen die Einrichtungsseite automatisch
+    // captive portal: phones open the setup page automatically
     server.sendHeader("Location", String("http://") + WiFi.softAPIP().toString() + "/", true);
     server.send(302, "text/plain", "");
     return;
   }
-  server.send(404, "text/plain", "Nicht gefunden");
+  server.send(404, "text/plain", "Not found");
 }
 
 // ---------- API ----------
@@ -106,6 +108,7 @@ void handleStatus() {
   wifi["ip"] = WiFi.localIP().toString();
   wifi["rssi"] = WiFi.RSSI();
   doc["haConfigured"] = !cfg.haUrl.isEmpty() && !cfg.haToken.isEmpty();
+  doc["language"] = cfg.language;
   time_t now = time(nullptr);
   if (now > 1700000000) {
     struct tm t;
@@ -158,13 +161,13 @@ void handlePostConfig() {
     return;
   }
   if (!Config::save()) {
-    sendError(500, "Speichern fehlgeschlagen");
+    sendError(500, "Saving failed");
     return;
   }
   Status::requestCheck();
   JsonDocument doc;
   doc["ok"] = true;
-  doc["restartNeeded"] = oldName != newName;  // neuer Hostname gilt nach Neustart
+  doc["restartNeeded"] = oldName != newName;  // the new hostname applies after a restart
   sendJson(200, doc);
 }
 
@@ -198,7 +201,7 @@ void handleCheckNow() {
   sendJson(200, doc);
 }
 
-// Prüft ein (noch nicht gespeichertes) Modul sofort, für den Knopf "Testen"
+// checks a (possibly unsaved) module right away, for the "test" button
 void handleTest() {
   if (!authorized()) return;
   JsonDocument body;
@@ -238,7 +241,7 @@ void handleWifiReset() {
   restartAt = millis() + 800;
 }
 
-// ---------- Einrichtung ----------
+// ---------- WiFi setup ----------
 
 void handleScan() {
   if (!authorized()) return;
@@ -268,16 +271,23 @@ void handleWifiSave() {
   String pass = body["password"] | "";
   ssid.trim();
   if (ssid.isEmpty()) {
-    sendError(400, "Bitte ein WLAN auswählen");
+    sendError(400, "Please choose a WiFi network");
     return;
   }
   Net::saveCredentials(ssid, pass);
-  if (body["name"].is<const char *>()) {
+  {
     String error;
     JsonDocument c;
-    c["name"] = body["name"];
+    if (body["name"].is<const char *>()) c["name"] = body["name"];
+    if (body["language"].is<const char *>()) c["language"] = body["language"];
     Config::lock();
-    Config::fromJson(Config::get(), c.as<JsonVariantConst>(), error);
+    AppConfig &cfg = Config::get();
+    Config::fromJson(cfg, c.as<JsonVariantConst>(), error);
+    // default module name in the chosen language
+    for (auto &m : cfg.modules) {
+      if (m.type == CheckType::Wlan && cfg.language == "de" && m.name == "WiFi") m.name = "WLAN";
+      if (m.type == CheckType::Wlan && cfg.language == "en" && m.name == "WLAN") m.name = "WiFi";
+    }
     Config::unlock();
     Config::save();
   }
@@ -288,13 +298,13 @@ void handleWifiSave() {
   restartAt = millis() + 1500;
 }
 
-// ---------- Firmware-Update über die Weboberfläche ----------
+// ---------- firmware update via the web interface ----------
 
 void handleUpdateDone() {
   if (!authorized()) return;
   JsonDocument doc;
   doc["ok"] = updateOk;
-  if (!updateOk) doc["error"] = updateError.isEmpty() ? String("Update fehlgeschlagen") : updateError;
+  if (!updateOk) doc["error"] = updateError.isEmpty() ? String("Update failed") : updateError;
   sendJson(updateOk ? 200 : 500, doc);
   if (updateOk) restartAt = millis() + 1000;
 }
@@ -304,12 +314,12 @@ void handleUpdateUpload() {
   if (up.status == UPLOAD_FILE_START) {
     updateOk = false;
     updateError = "";
-    // Passwort beim Start prüfen; ohne Berechtigung wird nichts geschrieben
+    // check the password at the start; nothing is written without it
     Config::lock();
     String pw = Config::get().password;
     Config::unlock();
     if (!pw.isEmpty() && !server.authenticate("admin", pw.c_str())) {
-      updateError = "Nicht angemeldet";
+      updateError = "Not logged in";
       return;
     }
     if (!Update.begin(UPDATE_SIZE_UNKNOWN)) updateError = Update.errorString();
@@ -322,7 +332,7 @@ void handleUpdateUpload() {
     }
   } else if (up.status == UPLOAD_FILE_ABORTED) {
     Update.abort();
-    updateError = "Abgebrochen";
+    updateError = "Aborted";
   }
 }
 }  // namespace
@@ -331,6 +341,7 @@ namespace Web {
 
 void begin() {
   server.on("/", HTTP_GET, handleRoot);
+  server.on("/labels.html", HTTP_GET, handleLabels);
   server.on("/api/status", HTTP_GET, handleStatus);
   server.on("/api/config", HTTP_GET, handleGetConfig);
   server.on("/api/config", HTTP_POST, handlePostConfig);

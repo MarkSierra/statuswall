@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StatusWall</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f5f2;color:#1d1d1f;line-height:1.55}
+main{max-width:900px;margin:0 auto;padding:32px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{font-size:36px;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 8px}
+p{margin:0 0 12px;color:#3c3c41}
+.lead{font-size:18px;max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:26px}
+.card{background:#fff;border:1px solid #e2dfd9;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.card p{flex-grow:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:10px;background:#2563eb;color:#fff;font-weight:600;text-decoration:none;border:0;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:#1d4ed8}
+.btn.dark{background:#17181a}
+.lang{display:flex;gap:4px}
+.lang button{border:1px solid #d6d2cb;background:#fff;border-radius:7px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.lang button.on{background:#17181a;color:#fff;border-color:#17181a}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:18px 0 0;font-size:15px}
+.legend>span{display:flex;align-items:center;gap:8px}
+esp-web-install-button:not(:defined) [slot=unsupported],esp-web-install-button:not(:defined) [slot=not-allowed]{display:none}
+.legend i{width:12px;height:12px;border-radius:50%;display:block}
+ol{padding-left:22px;margin:0}
+li{margin-bottom:6px}
+code{background:#f1efeb;padding:2px 6px;border-radius:5px;font-size:14px}
+.note{font-size:14px;color:#5f5f65}
+section.steps{margin-top:30px}
+esp-web-install-button button[slot=activate]{min-height:46px;padding:0 20px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+a{color:#1d4ed8}
+[data-l]{display:none}
+html[lang=en] [data-l=en], html[lang=de] [data-l=de]{display:revert}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>StatusWall</h1>
+      <p class="lead" data-l="en">A small, modular status display for your wall or desk: one LED per service – WiFi, internet, Home Assistant, cameras, NAS – with a printed label next to it.</p>
+      <p class="lead" data-l="de">Eine kleine, modulare Statusanzeige für Wand oder Schreibtisch: eine LED pro Dienst – WLAN, Internet, Home Assistant, Kameras, NAS – mit gedrucktem Label daneben.</p>
+    </div>
+    <div class="lang"><button type="button" data-set="de">Deutsch</button><button type="button" data-set="en">English</button></div>
+  </header>
+
+  <div class="legend">
+    <span><i style="background:#22c55e"></i><b data-l="en">Green</b><b data-l="de">Grün</b>&nbsp;<span data-l="en">running</span><span data-l="de">läuft</span></span>
+    <span><i style="background:#f5a524"></i><b data-l="en">Yellow</b><b data-l="de">Gelb</b>&nbsp;<span data-l="en">limited</span><span data-l="de">eingeschränkt</span></span>
+    <span><i style="background:#ef4444"></i><b data-l="en">Red, blinking</b><b data-l="de">Rot, blinkend</b>&nbsp;<span data-l="en">down</span><span data-l="de">ausgefallen</span></span>
+    <span><i style="background:#6b6c72"></i><b data-l="en">Grey</b><b data-l="de">Grau</b>&nbsp;<span data-l="en">follow-up error – only the cause is red</span><span data-l="de">Folgefehler – nur die Ursache ist rot</span></span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2 data-l="en">Try the demo</h2><h2 data-l="de">Demo ausprobieren</h2>
+      <p data-l="en">The real web interface with a virtual StatusWall. Click modules to simulate outages – no hardware needed.</p>
+      <p data-l="de">Die echte Weboberfläche mit einer virtuellen StatusWall. Module anklicken und Störungen simulieren – ganz ohne Hardware.</p>
+      <a class="btn dark" href="demo.html"><span data-l="en">Open demo</span><span data-l="de">Demo öffnen</span></a>
+    </div>
+    <div class="card">
+      <h2 data-l="en">Make labels</h2><h2 data-l="de">Labels erstellen</h2>
+      <p data-l="en">Type your names, choose black or white, download the 3D print file. Runs in your browser.</p>
+      <p data-l="de">Namen eintippen, schwarz oder weiß wählen, 3D-Druckdatei herunterladen. Läuft im Browser.</p>
+      <a class="btn dark" href="labels.html"><span data-l="en">Label generator</span><span data-l="de">Label-Generator</span></a>
+    </div>
+    <div class="card">
+      <h2 data-l="en">Install firmware</h2><h2 data-l="de">Firmware installieren</h2>
+      <p data-l="en">Connect the ESP32-C3 via USB and install with one click (Chrome or Edge on a computer).</p>
+      <p data-l="de">ESP32-C3 per USB anschließen und mit einem Klick installieren (Chrome oder Edge am Computer).</p>
+      <esp-web-install-button manifest="firmware/manifest.json">
+        <button slot="activate"><span data-l="en">Install</span><span data-l="de">Installieren</span></button>
+        <span slot="unsupported"><span data-l="en">Your browser cannot access USB. Please use Chrome or Edge on a computer.</span><span data-l="de">Dein Browser kann nicht auf USB zugreifen. Bitte Chrome oder Edge am Computer verwenden.</span></span>
+        <span slot="not-allowed"><span data-l="en">Installation only works via https or localhost.</span><span data-l="de">Die Installation funktioniert nur über https oder localhost.</span></span>
+      </esp-web-install-button>
+      <span class="note" id="ver"></span>
+    </div>
+  </div>
+
+  <section class="steps">
+    <h2 data-l="en">After installing: set up WiFi</h2><h2 data-l="de">Nach der Installation: WLAN einrichten</h2>
+    <ol data-l="en">
+      <li>All LEDs breathe slowly in white: the StatusWall waits to be set up.</li>
+      <li>On your phone, join the WiFi <code>StatusWall-Setup</code>. The setup page usually opens by itself, otherwise open <code>http://192.168.4.1</code>.</li>
+      <li>Choose your WiFi, enter the password and a name, tap <b>Connect</b>.</li>
+      <li>Back in your normal WiFi, open <code>http://statuswall.local</code> (or the name you chose).</li>
+    </ol>
+    <ol data-l="de">
+      <li>Alle LEDs „atmen“ langsam weiß: Die StatusWall wartet auf die Einrichtung.</li>
+      <li>Mit dem Handy das WLAN <code>StatusWall-Setup</code> wählen. Die Einrichtungsseite öffnet sich meist von selbst, sonst <code>http://192.168.4.1</code> aufrufen.</li>
+      <li>Dein WLAN wählen, Passwort und einen Namen eingeben, <b>Verbinden</b> tippen.</li>
+      <li>Wieder im normalen WLAN <code>http://statuswall.local</code> öffnen (oder den gewählten Namen).</li>
+    </ol>
+    <p class="note" style="margin-top:12px">
+      <span data-l="en">No device found? Try another USB cable (some can only charge). Still nothing: hold BOOT, press RESET, release BOOT and click Install again. Later updates: upload <a href="firmware/statuswall-update.bin" download>statuswall-update.bin</a> in the web interface under System.</span>
+      <span data-l="de">Kein Gerät gefunden? Anderes USB-Kabel probieren (manche können nur laden). Sonst: BOOT gedrückt halten, RESET drücken, BOOT loslassen und erneut Installieren. Spätere Updates: <a href="firmware/statuswall-update.bin" download>statuswall-update.bin</a> in der Weboberfläche unter System hochladen.</span>
+    </p>
+  </section>
+</main>
+<script>
+const set = (l) => { document.documentElement.lang = l; document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.set === l)); };
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => set(b.dataset.set));
+set((navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en');
+fetch('firmware/manifest.json').then(r => r.json()).then(m => { document.getElementById('ver').textContent = 'Firmware ' + m.version; }).catch(() => {});
+</script>
+</body>
+</html>

@@ -3,26 +3,26 @@
 #include <ArduinoJson.h>
 #include <vector>
 
-// Prüfarten eines Moduls
+// check types of a module
 enum class CheckType : uint8_t { Wlan, Ping, Http, Port, HomeAssistant, Multi, None };
 
 const char *checkTypeName(CheckType t);
 CheckType checkTypeFromName(const String &s);
 
 struct ModuleConfig {
-  String id;          // feste Kennung, bleibt beim Umsortieren gleich
-  String name;        // Anzeigename (wie auf dem Label)
+  String id;          // fixed id, stays the same when modules are reordered
+  String name;        // display name (as on the label)
   CheckType type = CheckType::Ping;
-  String target;      // Adresse, URL, host:port, Entität oder Liste (eine pro Zeile)
-  String dependsOn;   // id des Moduls, von dem dieses abhängt ("" = keins)
-  uint16_t warnMs = 0;     // ab dieser Antwortzeit gelb (0 = Standard der Prüfart)
-  String okStates;    // nur Home Assistant: Zustände für grün, kommagetrennt
-  String warnStates;  // nur Home Assistant: Zustände für gelb, kommagetrennt
+  String target;      // address, URL, host:port, entity or list (one per line)
+  String dependsOn;   // id of the module this one depends on ("" = none)
+  uint16_t warnMs = 0;     // yellow above this response time (0 = default of the check type)
+  String okStates;    // Home Assistant only: states for green, comma separated
+  String warnStates;  // Home Assistant only: states for yellow, comma separated
 };
 
 struct NightConfig {
   bool enabled = true;
-  uint16_t fromMin = 22 * 60;  // Minuten nach Mitternacht
+  uint16_t fromMin = 22 * 60;  // minutes after midnight
   uint16_t toMin = 7 * 60;
   uint8_t brightness = 6;
 };
@@ -37,24 +37,25 @@ struct AppConfig {
   String timezone = "CET-1CEST,M3.5.0,M10.5.0/3";
   String haUrl;
   String haToken;
-  String password;  // Passwort für die Weboberfläche ("" = keins)
+  String password;  // password for the web interface ("" = none)
+  String language = "auto";  // web interface: "auto", "de" or "en"
   std::vector<ModuleConfig> modules;
 };
 
 namespace Config {
-// Lädt /config.json, legt bei Bedarf Standardwerte an.
+// loads /config.json, creates defaults if needed
 void begin();
-// Aktuelle Konfiguration (vor Zugriff aus mehreren Tasks Config::lock() verwenden).
+// current configuration (use Config::lock() when accessing it from several tasks)
 AppConfig &get();
 void lock();
 void unlock();
 bool save();
-// JSON <-> Konfiguration. Geheimnisse (Token, Passwort) werden nur geschrieben, wenn includeSecrets.
+// JSON <-> configuration. Secrets (token, password) are only written with includeSecrets.
 void toJson(const AppConfig &c, JsonDocument &doc, bool includeSecrets);
-// Übernimmt Werte aus JSON. Leere Geheimnisse lassen den alten Wert stehen.
+// applies values from JSON. Empty secrets keep the old value.
 bool fromJson(AppConfig &c, JsonVariantConst src, String &error);
 String newId();
 String defaultDependency(const AppConfig &c, CheckType type, const String &selfId);
-// Hostname für mDNS aus dem Namen ableiten ("StatusWall Oma" -> "statuswall-oma")
+// mDNS hostname derived from the name ("StatusWall Grandma" -> "statuswall-grandma")
 String hostname();
 }  // namespace Config

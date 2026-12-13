@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Baut die Firmware und legt die Dateien für den Browser-Installer in ../installer/firmware ab.
-#   statuswall-factory.bin  komplettes Abbild (Erstinstallation über den Browser, Offset 0)
-#   statuswall-update.bin   nur die App (Update über die Weboberfläche der StatusWall)
+# Builds the firmware and puts the files for the browser installer into firmware/dist.
+#   statuswall-factory.bin  full image (first installation from the browser, offset 0)
+#   statuswall-update.bin   app only (update via the web interface of the StatusWall)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -10,7 +10,7 @@ export SW_VERSION="$VERSION"
 pio run -e esp32c3
 
 B=.pio/build/esp32c3
-OUT=../installer/firmware
+OUT=dist
 mkdir -p "$OUT"
 BOOT_APP0="${PLATFORMIO_CORE_DIR:-$HOME/.platformio}/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin"
 
@@ -29,4 +29,4 @@ cat > "$OUT/manifest.json" <<EOF
   ]
 }
 EOF
-echo "Fertig: $OUT (Version $VERSION)"
+echo "Done: firmware/$OUT (version $VERSION)"

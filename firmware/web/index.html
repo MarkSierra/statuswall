@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -75,6 +75,7 @@ details summary{cursor:pointer;font-size:13px;font-weight:600;color:#3c3c41}
 details[open] summary{margin-bottom:10px}
 :focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .hidden{display:none!important}
+.lbtn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#1d1d1f}
 .mres{flex-shrink:0}
 @media (max-width:960px){.grid{flex-direction:column;align-items:stretch}.col-main,.col-side{display:contents}#modsCard{order:1}#editor{order:2}#settingsCard{order:3}#systemCard{order:4}}
 </style>
@@ -87,9 +88,10 @@ details[open] summary{margin-bottom:10px}
       <div><h1 id="title">StatusWall</h1><div class="sub" id="host"></div></div>
     </div>
     <div class="pills">
-      <span class="pill"><i id="pWifi"></i><span id="tWifi">WLAN</span></span>
-      <span class="pill" id="pillHa"><i id="pHa"></i><span id="tHa">Home Assistant</span></span>
+      <span class="pill"><i id="pWifi"></i><span id="tWifi">WiFi</span></span>
+      <span class="pill" id="pillHa"><i id="pHa"></i><span>Home Assistant</span></span>
       <span class="pill" id="pillTime"><span id="tTime">--:--</span></span>
+      <a class="pill lbtn" href="labels.html" target="_blank" rel="noopener" id="labelsLink" data-t="labelGen">Labels</a>
     </div>
   </header>
 
@@ -97,45 +99,50 @@ details[open] summary{margin-bottom:10px}
     <div class="col-main">
       <section class="card" id="modsCard">
         <div class="card-head">
-          <h2>Module</h2>
-          <span class="hint">Oben → unten wie an der Wand. Grundlegendes (WLAN, Internet) nach oben.</span>
+          <h2 data-t="modules">Modules</h2>
+          <span class="hint" data-t="modulesHint">Top to bottom as on the wall. Basics (WiFi, internet) at the top.</span>
         </div>
         <div id="mods" style="display:flex;flex-direction:column;gap:8px"></div>
-        <button class="add" id="addMod" type="button">+ Modul hinzufügen</button>
-        <p class="hint" style="margin:0">Neues Modul an der Wand unten angeklickt? Hier hinzufügen – es ist dann das unterste.</p>
+        <button class="add" id="addMod" type="button" data-t="addModule">+ Add module</button>
+        <p class="hint" style="margin:0" data-t="addHint">Clicked a new module onto the bottom of the wall? Add it here – it becomes the lowest one.</p>
       </section>
 
       <section class="card" id="settingsCard">
-        <h2>Einstellungen</h2>
+        <h2 data-t="settings">Settings</h2>
         <div class="row">
-          <label>Name<input id="sName" maxlength="40"></label>
-          <label>Prüfen alle … Sekunden<input id="sInterval" type="number" min="10" max="3600"></label>
+          <label><span data-t="name">Name</span><input id="sName" maxlength="40"></label>
+          <label><span data-t="interval">Check every … seconds</span><input id="sInterval" type="number" min="10" max="3600"></label>
         </div>
-        <label>Helligkeit tagsüber <input id="sBright" type="range" min="1" max="255"></label>
-        <label class="check"><input id="sNight" type="checkbox"> Nachts dimmen</label>
+        <div class="row">
+          <label><span data-t="language">Language</span>
+            <select id="sLang"><option value="auto">Auto</option><option value="de">Deutsch</option><option value="en">English</option></select>
+          </label>
+          <label><span data-t="brightness">Brightness (day)</span><input id="sBright" type="range" min="1" max="255"></label>
+        </div>
+        <label class="check"><input id="sNight" type="checkbox"> <span data-t="nightDim">Dim at night</span></label>
         <div class="row" id="nightRow">
-          <label>von<input id="sNightFrom" type="time"></label>
-          <label>bis<input id="sNightTo" type="time"></label>
-          <label>Helligkeit nachts<input id="sNightBright" type="range" min="0" max="80"></label>
+          <label><span data-t="from">from</span><input id="sNightFrom" type="time"></label>
+          <label><span data-t="to">to</span><input id="sNightTo" type="time"></label>
+          <label><span data-t="nightBright">Brightness (night)</span><input id="sNightBright" type="range" min="0" max="80"></label>
         </div>
         <details>
           <summary>Home Assistant</summary>
           <div style="display:flex;flex-direction:column;gap:10px">
-            <p class="hint" style="margin:0">Nur nötig für die Prüfart „Home Assistant“. Den Token erstellst du in Home Assistant unter Profil → Sicherheit → „Langlebige Zugangs-Token“. Am besten mit einem eigenen Benutzer ohne Admin-Rechte.</p>
-            <label>Adresse<input id="sHaUrl" placeholder="http://homeassistant.local:8123"></label>
-            <label>Zugangs-Token<input id="sHaToken" type="password" autocomplete="new-password"></label>
+            <p class="hint" style="margin:0" data-t="haHint">Only needed for the check type "Home Assistant". Create the token in Home Assistant under Profile → Security → "Long-lived access tokens", preferably for a separate user without admin rights.</p>
+            <label><span data-t="haUrl">Address</span><input id="sHaUrl" placeholder="http://homeassistant.local:8123"></label>
+            <label><span data-t="haToken">Access token</span><input id="sHaToken" type="password" autocomplete="new-password"></label>
           </div>
         </details>
         <details>
-          <summary>Passwort &amp; Erweitert</summary>
+          <summary data-t="advanced">Password &amp; advanced</summary>
           <div style="display:flex;flex-direction:column;gap:10px">
-            <label>Passwort für diese Seite (Benutzer „admin“)<input id="sPassword" type="password" autocomplete="new-password"></label>
-            <label class="check"><input id="sClearPw" type="checkbox"> Passwort entfernen</label>
+            <label><span data-t="password">Password for this page (user "admin")</span><input id="sPassword" type="password" autocomplete="new-password"></label>
+            <label class="check"><input id="sClearPw" type="checkbox"> <span data-t="clearPw">Remove password</span></label>
             <div class="row">
-              <label>Rot erst nach … Fehlschlägen<input id="sFails" type="number" min="1" max="10"></label>
-              <label>LED-Datenpin (GPIO)<input id="sPin" type="number" min="0" max="21"></label>
+              <label><span data-t="fails">Red only after … failures</span><input id="sFails" type="number" min="1" max="10"></label>
+              <label><span data-t="pin">LED data pin (GPIO)</span><input id="sPin" type="number" min="0" max="21"></label>
             </div>
-            <label>Zeitzone (POSIX)<input id="sTz"></label>
+            <label><span data-t="tz">Time zone (POSIX)</span><input id="sTz"></label>
           </div>
         </details>
       </section>
@@ -144,52 +151,53 @@ details[open] summary{margin-bottom:10px}
     <div class="col-side">
       <section class="card" id="editor">
         <div class="card-head">
-          <h2 id="edTitle">Modul</h2>
-          <button class="btn" id="edIdent" type="button">LED an der Wand blinken lassen</button>
+          <h2 id="edTitle">Module</h2>
+          <button class="btn" id="edIdent" type="button">Blink LED on the wall</button>
         </div>
-        <label>Name (wie auf dem Label)<input id="edName" maxlength="40"></label>
+        <label><span data-t="labelName">Name (as on the label)</span><input id="edName" maxlength="40"></label>
         <div style="display:flex;flex-direction:column;gap:6px">
-          <span style="font-size:13px;font-weight:600;color:#3c3c41">Was wird geprüft?</span>
+          <span style="font-size:13px;font-weight:600;color:#3c3c41" data-t="whatCheck">What is checked?</span>
           <div class="types" id="edTypes"></div>
         </div>
-        <label id="edTargetWrap"><span id="edTargetLabel">Adresse</span><textarea id="edTarget" rows="1" spellcheck="false" autocapitalize="none"></textarea></label>
+        <label id="edTargetWrap"><span id="edTargetLabel">Address</span><textarea id="edTarget" rows="1" spellcheck="false" autocapitalize="none"></textarea></label>
         <div class="row" id="edHaRow">
-          <label>Grün bei Zustand<input id="edOk" placeholder="on, home, online"></label>
-          <label>Gelb bei Zustand<input id="edWarn" placeholder="(leer)"></label>
+          <label><span data-t="okStates">Green when state is</span><input id="edOk" placeholder="on, home, online"></label>
+          <label><span data-t="warnStates">Yellow when state is</span><input id="edWarn"></label>
         </div>
-        <label id="edWarnMsWrap">Gelb ab … ms Antwortzeit<input id="edWarnMs" type="number" min="0" max="30000" placeholder="Standard"></label>
-        <label>Hängt ab von
+        <label id="edWarnMsWrap"><span data-t="warnMs">Yellow above … ms response time</span><input id="edWarnMs" type="number" min="0" max="30000"></label>
+        <label><span data-t="dependsOn">Depends on</span>
           <select id="edDep"></select>
           <span class="hint" id="edDepHint" style="font-weight:400"></span>
         </label>
         <div class="rule" id="edRule"></div>
         <div id="edTestResult" class="hint"></div>
         <div class="btns">
-          <button class="btn danger" id="edDelete" type="button">Entfernen</button>
-          <button class="btn" id="edTest" type="button">Jetzt testen</button>
+          <button class="btn danger" id="edDelete" type="button" data-t="remove">Remove</button>
+          <a class="btn lbtn" id="edLabel" target="_blank" rel="noopener" data-t="makeLabel">Create label</a>
+          <button class="btn" id="edTest" type="button" data-t="testNow">Test now</button>
         </div>
       </section>
 
       <section class="card" id="systemCard">
-        <h2>System</h2>
+        <h2 data-t="system">System</h2>
         <div class="kv" id="sysInfo"></div>
-        <label>Firmware aktualisieren (.bin)<input id="fwFile" type="file" accept=".bin" style="height:auto;padding:8px"></label>
+        <label><span data-t="fwUpdate">Update firmware (.bin)</span><input id="fwFile" type="file" accept=".bin" style="height:auto;padding:8px"></label>
         <div class="btns">
-          <button class="btn" id="fwUpload" type="button" disabled>Firmware hochladen</button>
+          <button class="btn" id="fwUpload" type="button" disabled data-t="upload">Upload firmware</button>
         </div>
         <div class="btns">
-          <button class="btn" id="btnRestart" type="button">Neu starten</button>
-          <button class="btn danger" id="btnWifiReset" type="button">WLAN zurücksetzen</button>
+          <button class="btn" id="btnRestart" type="button" data-t="restart">Restart</button>
+          <button class="btn danger" id="btnWifiReset" type="button" data-t="wifiReset">Reset WiFi</button>
         </div>
       </section>
     </div>
   </div>
 
   <div class="savebar" id="savebar">
-    <span>Ungespeicherte Änderungen</span>
+    <span data-t="unsaved">Unsaved changes</span>
     <div class="btns">
-      <button class="btn" id="discard" type="button" style="background:transparent;color:#fff;border-color:#55565b">Verwerfen</button>
-      <button class="btn pri" id="save" type="button">Speichern</button>
+      <button class="btn" id="discard" type="button" style="background:transparent;color:#fff;border-color:#55565b" data-t="discard">Discard</button>
+      <button class="btn pri" id="save" type="button" data-t="save">Save</button>
     </div>
   </div>
 </div>
@@ -197,50 +205,149 @@ details[open] summary{margin-bottom:10px}
 
 <script>
 const $ = (id) => document.getElementById(id);
-const TYPES = [
-  ['wlan', 'WLAN'], ['ping', 'Ping'], ['http', 'Webseite'], ['port', 'Port'],
-  ['ha', 'Home Assistant'], ['multi', 'Mehrere Geräte'],
-];
-const TYPE_NAME = Object.fromEntries(TYPES);
-const TARGET = {
-  wlan: null,
-  ping: ['Adresse(n)', '1.1.1.1\n8.8.8.8', 'Eine pro Zeile. Antwortet eine davon, gilt es als erreichbar.'],
-  http: ['Adresse (URL)', 'http://homeassistant.local:8123', ''],
-  port: ['Adresse:Port', '192.168.1.20:445', ''],
-  ha: ['Entität in Home Assistant', 'binary_sensor.drucker_online', ''],
-  multi: ['Geräte (eins pro Zeile)', '192.168.1.31\n192.168.1.32', ''],
-};
-const RULES = {
-  wlan: 'Grün: mit dem WLAN verbunden und der Router antwortet · Gelb: Router antwortet nicht oder Empfang schwach · Rot: keine WLAN-Verbindung',
-  ping: 'Grün: antwortet · Gelb: langsamer als 150 ms (einstellbar) · Rot: keine Antwort',
-  http: 'Grün: Seite antwortet · Gelb: langsamer als 2 s (einstellbar) · Rot: nicht erreichbar oder Serverfehler',
-  port: 'Grün: Port offen · Rot: geschlossen oder keine Antwort',
-  ha: 'Grün: Zustand aus „Grün bei Zustand“ · Gelb: Zustand aus „Gelb bei Zustand“ · Rot: alles andere oder nicht verfügbar',
-  multi: 'Grün: alle erreichbar · Gelb: mindestens eins weg · Rot: alle weg',
-};
-const HEALTH_TEXT = {ok: 'OK', warn: 'eingeschränkt', fail: 'ausgefallen', dependent: 'Folgefehler', unknown: 'wird geprüft'};
 
-let cfg = null;        // bearbeitete Konfiguration
-let saved = null;      // zuletzt gespeicherte (JSON-Text)
+// ---------- texts ----------
+const T = {
+  en: {
+    labelGen: 'Labels', modules: 'Modules', modulesHint: 'Top to bottom as on the wall. Basics (WiFi, internet) at the top.',
+    addModule: '+ Add module', addHint: 'Clicked a new module onto the bottom of the wall? Add it here – it becomes the lowest one.',
+    settings: 'Settings', name: 'Name', interval: 'Check every … seconds', language: 'Language', brightness: 'Brightness (day)',
+    nightDim: 'Dim at night', from: 'from', to: 'to', nightBright: 'Brightness (night)',
+    haHint: 'Only needed for the check type "Home Assistant". Create the token in Home Assistant under Profile → Security → "Long-lived access tokens", preferably for a separate user without admin rights.',
+    haUrl: 'Address', haToken: 'Access token', advanced: 'Password & advanced', password: 'Password for this page (user "admin")',
+    clearPw: 'Remove password', fails: 'Red only after … failures', pin: 'LED data pin (GPIO)', tz: 'Time zone (POSIX)',
+    labelName: 'Name (as on the label)', whatCheck: 'What is checked?', okStates: 'Green when state is', warnStates: 'Yellow when state is',
+    warnMs: 'Yellow above … ms response time', dependsOn: 'Depends on', remove: 'Remove', makeLabel: 'Create label', testNow: 'Test now',
+    system: 'System', fwUpdate: 'Update firmware (.bin)', upload: 'Upload firmware', restart: 'Restart', wifiReset: 'Reset WiFi',
+    unsaved: 'Unsaved changes', discard: 'Discard', save: 'Save',
+    module: 'Module', blink: 'Blink LED on the wall', stopBlink: 'Stop blinking', noName: '(no name)', newModule: 'New module',
+    up: 'up', down: 'down', addresses: 'addresses', nothing: '– nothing –', standard: 'default', none: '(empty)',
+    depHint: (p) => 'If "' + p + '" fails, this module turns grey instead of red. So only the cause lights up red.',
+    depTop: 'At the top of the wall: basics like WiFi depend on nothing.',
+    types: { wlan: 'WiFi', ping: 'Ping', http: 'Website', port: 'Port', ha: 'Home Assistant', multi: 'Several devices' },
+    target: {
+      ping: ['Address(es)', '1.1.1.1\n8.8.8.8', 'One per line. If one of them replies, it counts as reachable.'],
+      http: ['Address (URL)', 'http://homeassistant.local:8123', ''],
+      port: ['Address:port', '192.168.1.20:445', ''],
+      ha: ['Entity in Home Assistant', 'binary_sensor.printer_online', ''],
+      multi: ['Devices (one per line)', '192.168.1.31\n192.168.1.32', ''],
+    },
+    rules: {
+      wlan: 'Green: connected and the router replies · Yellow: router does not reply or weak signal · Red: no WiFi connection',
+      ping: 'Green: replies · Yellow: slower than 150 ms (adjustable) · Red: no reply',
+      http: 'Green: page responds · Yellow: slower than 2 s (adjustable) · Red: unreachable or server error',
+      port: 'Green: port open · Red: closed or no reply',
+      ha: 'Green: state from "Green when state is" · Yellow: state from "Yellow when state is" · Red: anything else or unavailable',
+      multi: 'Green: all reachable · Yellow: at least one down · Red: all down',
+    },
+    health: { ok: 'OK', warn: 'limited', fail: 'down', dependent: 'grey (follow-up error)', unknown: 'checking…', ident: 'blinking' },
+    detail: {
+      not_connected: 'not connected', router_no_reply: 'router does not reply', no_address: 'no address', no_reply: 'no reply',
+      invalid_address: 'invalid address', unreachable: 'unreachable', format_host_port: 'format: address:port', open: 'open', closed: 'closed',
+      ha_not_configured: 'Home Assistant not set up', no_entity: 'no entity', invalid_ha_url: 'invalid HA address', token_invalid: 'token invalid',
+      entity_unknown: 'entity unknown', ha_unreachable: 'HA unreachable', bad_response: 'unreadable response', no_devices: 'no devices',
+      no_wifi: 'no WiFi', no_check: 'no check',
+      http_error: (v) => 'error ' + v, count: (v) => v.replace('/', ' of '), state: (v) => v, ms: (v) => v + ' ms', dbm: (v) => v + ' dBm',
+    },
+    result: 'Result', testing: 'Testing…', saved: 'Saved', savedRestart: 'Saved. The new name applies after a restart.',
+    saveFirst: 'Save first, then blink.', confirmDelete: (n) => 'Remove module "' + n + '"? The modules below move up one position.',
+    confirmRestart: 'Restart the StatusWall?', restarting: 'Restarting…',
+    confirmWifi: 'Delete the WiFi credentials? The StatusWall then opens the hotspot "StatusWall-Setup" again.',
+    wifiDeleted: 'WiFi deleted. Connect to "StatusWall-Setup".', uploading: 'Uploading… ', updateOk: 'Update successful, restarting…',
+    updateFail: 'Update failed', connLost: 'Connection lost', wifiOff: 'WiFi disconnected',
+    tokenSaved: 'saved – leave empty to keep', tokenPaste: 'paste token', pwSet: 'set – leave empty to keep', pwNone: 'no password',
+    info: ['Version', 'Address', 'IP', 'Signal', 'Running for'], days: 'd',
+  },
+  de: {
+    labelGen: 'Labels', modules: 'Module', modulesHint: 'Oben → unten wie an der Wand. Grundlegendes (WLAN, Internet) nach oben.',
+    addModule: '+ Modul hinzufügen', addHint: 'Neues Modul an der Wand unten angeklickt? Hier hinzufügen – es ist dann das unterste.',
+    settings: 'Einstellungen', name: 'Name', interval: 'Prüfen alle … Sekunden', language: 'Sprache', brightness: 'Helligkeit tagsüber',
+    nightDim: 'Nachts dimmen', from: 'von', to: 'bis', nightBright: 'Helligkeit nachts',
+    haHint: 'Nur nötig für die Prüfart „Home Assistant“. Den Token erstellst du in Home Assistant unter Profil → Sicherheit → „Langlebige Zugangs-Token“, am besten mit einem eigenen Benutzer ohne Admin-Rechte.',
+    haUrl: 'Adresse', haToken: 'Zugangs-Token', advanced: 'Passwort & Erweitert', password: 'Passwort für diese Seite (Benutzer „admin“)',
+    clearPw: 'Passwort entfernen', fails: 'Rot erst nach … Fehlschlägen', pin: 'LED-Datenpin (GPIO)', tz: 'Zeitzone (POSIX)',
+    labelName: 'Name (wie auf dem Label)', whatCheck: 'Was wird geprüft?', okStates: 'Grün bei Zustand', warnStates: 'Gelb bei Zustand',
+    warnMs: 'Gelb ab … ms Antwortzeit', dependsOn: 'Hängt ab von', remove: 'Entfernen', makeLabel: 'Label erstellen', testNow: 'Jetzt testen',
+    system: 'System', fwUpdate: 'Firmware aktualisieren (.bin)', upload: 'Firmware hochladen', restart: 'Neu starten', wifiReset: 'WLAN zurücksetzen',
+    unsaved: 'Ungespeicherte Änderungen', discard: 'Verwerfen', save: 'Speichern',
+    module: 'Modul', blink: 'LED an der Wand blinken lassen', stopBlink: 'Blinken stoppen', noName: '(ohne Name)', newModule: 'Neues Modul',
+    up: 'nach oben', down: 'nach unten', addresses: 'Adressen', nothing: '– nichts –', standard: 'Standard', none: '(leer)',
+    depHint: (p) => 'Fällt „' + p + '“ aus, wird dieses Modul grau statt rot. So leuchtet nur die Ursache rot.',
+    depTop: 'Ganz oben an der Wand: Grundlegendes wie WLAN hängt von nichts ab.',
+    types: { wlan: 'WLAN', ping: 'Ping', http: 'Webseite', port: 'Port', ha: 'Home Assistant', multi: 'Mehrere Geräte' },
+    target: {
+      ping: ['Adresse(n)', '1.1.1.1\n8.8.8.8', 'Eine pro Zeile. Antwortet eine davon, gilt es als erreichbar.'],
+      http: ['Adresse (URL)', 'http://homeassistant.local:8123', ''],
+      port: ['Adresse:Port', '192.168.1.20:445', ''],
+      ha: ['Entität in Home Assistant', 'binary_sensor.drucker_online', ''],
+      multi: ['Geräte (eins pro Zeile)', '192.168.1.31\n192.168.1.32', ''],
+    },
+    rules: {
+      wlan: 'Grün: mit dem WLAN verbunden und der Router antwortet · Gelb: Router antwortet nicht oder Empfang schwach · Rot: keine WLAN-Verbindung',
+      ping: 'Grün: antwortet · Gelb: langsamer als 150 ms (einstellbar) · Rot: keine Antwort',
+      http: 'Grün: Seite antwortet · Gelb: langsamer als 2 s (einstellbar) · Rot: nicht erreichbar oder Serverfehler',
+      port: 'Grün: Port offen · Rot: geschlossen oder keine Antwort',
+      ha: 'Grün: Zustand aus „Grün bei Zustand“ · Gelb: Zustand aus „Gelb bei Zustand“ · Rot: alles andere oder nicht verfügbar',
+      multi: 'Grün: alle erreichbar · Gelb: mindestens eins weg · Rot: alle weg',
+    },
+    health: { ok: 'OK', warn: 'eingeschränkt', fail: 'ausgefallen', dependent: 'grau (Folgefehler)', unknown: 'wird geprüft', ident: 'blinkt' },
+    detail: {
+      not_connected: 'nicht verbunden', router_no_reply: 'Router antwortet nicht', no_address: 'keine Adresse', no_reply: 'keine Antwort',
+      invalid_address: 'ungültige Adresse', unreachable: 'nicht erreichbar', format_host_port: 'Format: Adresse:Port', open: 'offen', closed: 'geschlossen',
+      ha_not_configured: 'Home Assistant nicht eingerichtet', no_entity: 'keine Entität', invalid_ha_url: 'ungültige HA-Adresse', token_invalid: 'Token ungültig',
+      entity_unknown: 'Entität unbekannt', ha_unreachable: 'HA nicht erreichbar', bad_response: 'Antwort unlesbar', no_devices: 'keine Geräte',
+      no_wifi: 'kein WLAN', no_check: 'keine Prüfung',
+      http_error: (v) => 'Fehler ' + v, count: (v) => v.replace('/', ' von '), state: (v) => v, ms: (v) => v + ' ms', dbm: (v) => v + ' dBm',
+    },
+    result: 'Ergebnis', testing: 'Teste …', saved: 'Gespeichert', savedRestart: 'Gespeichert. Der neue Name gilt nach einem Neustart.',
+    saveFirst: 'Erst speichern, dann blinken lassen.', confirmDelete: (n) => 'Modul „' + n + '“ entfernen? Die Module darunter rücken eine Position nach oben.',
+    confirmRestart: 'StatusWall neu starten?', restarting: 'Startet neu …',
+    confirmWifi: 'WLAN-Zugangsdaten löschen? Danach öffnet die StatusWall wieder den Hotspot „StatusWall-Setup“ zum Einrichten.',
+    wifiDeleted: 'WLAN gelöscht. Verbinde dich mit „StatusWall-Setup“.', uploading: 'Lädt … ', updateOk: 'Update erfolgreich, startet neu …',
+    updateFail: 'Update fehlgeschlagen', connLost: 'Verbindung abgebrochen', wifiOff: 'WLAN getrennt',
+    tokenSaved: 'gespeichert – leer lassen zum Behalten', tokenPaste: 'Token einfügen', pwSet: 'gesetzt – leer lassen zum Behalten', pwNone: 'kein Passwort',
+    info: ['Version', 'Adresse', 'IP', 'Empfang', 'Läuft seit'], days: 'T',
+  },
+};
+const TYPE_KEYS = ['wlan', 'ping', 'http', 'port', 'ha', 'multi'];
+const browserLang = (navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en';
+let lang = browserLang;
+const t = () => T[lang];
+function detailText(code) {
+  if (!code) return '';
+  const i = code.indexOf(':');
+  const key = i < 0 ? code : code.slice(0, i), val = i < 0 ? '' : code.slice(i + 1);
+  const d = t().detail[key];
+  return typeof d === 'function' ? d(val) : (d || code);
+}
+function applyTexts() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { const v = t()[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+}
+
+let cfg = null;        // configuration being edited
+let saved = null;      // last saved (JSON text)
 let status = {};       // id -> {health, detail}
 let identifyId = '';
 let sel = 0;
+let lastStatus = null;
 
 function toast(msg) {
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('show'), 2600);
 }
 async function api(path, opts = {}) {
   const r = await fetch(path, opts);
   let d = {};
   try { d = await r.json(); } catch (e) {}
-  if (!r.ok) throw new Error(d.error || ('Fehler ' + r.status));
+  if (!r.ok) throw new Error(d.error || ('Error ' + r.status));
   return d;
 }
 const post = (path, body) => api(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
 function newId() { const c = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 6; i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
 function dirty() { return saved !== null && JSON.stringify(cfg) !== saved; }
 function updateSavebar() { $('savebar').classList.toggle('show', dirty()); }
+function setLang() { lang = (cfg && cfg.language && cfg.language !== 'auto') ? cfg.language : browserLang; applyTexts(); }
 
 function defaultDep(type, selfId) {
   const others = cfg.modules.filter(m => m.id !== selfId);
@@ -253,7 +360,7 @@ function defaultDep(type, selfId) {
   return wlan ? wlan.id : '';
 }
 
-// ---------- Modulliste ----------
+// ---------- module list ----------
 function renderList() {
   const box = $('mods'); box.innerHTML = '';
   cfg.modules.forEach((m, i) => {
@@ -262,9 +369,9 @@ function renderList() {
     row.style.cssText = 'display:flex;gap:8px;align-items:center';
     const arrows = document.createElement('div'); arrows.className = 'arrows';
     const up = document.createElement('button'); up.type = 'button'; up.textContent = '▲'; up.disabled = i === 0;
-    up.setAttribute('aria-label', m.name + ' nach oben');
+    up.setAttribute('aria-label', m.name + ' ' + t().up);
     const dn = document.createElement('button'); dn.type = 'button'; dn.textContent = '▼'; dn.disabled = i === cfg.modules.length - 1;
-    dn.setAttribute('aria-label', m.name + ' nach unten');
+    dn.setAttribute('aria-label', m.name + ' ' + t().down);
     up.onclick = () => move(i, -1); dn.onclick = () => move(i, 1);
     arrows.append(up, dn);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'mod' + (i === sel ? ' sel' : '');
@@ -272,13 +379,12 @@ function renderList() {
     b.innerHTML = '<span class="num"></span><span class="dot"></span><span class="mtext"><span class="mname"></span><span class="mtarget"></span></span><span class="mres"></span>';
     b.querySelector('.num').textContent = '#' + (i + 1);
     b.querySelector('.dot').classList.add(h);
-    b.querySelector('.mname').textContent = m.name || '(ohne Name)';
+    b.querySelector('.mname').textContent = m.name || t().noName;
     const lines = (m.target || '').split(/\n/).filter(Boolean);
-    b.querySelector('.mtarget').textContent = TYPE_NAME[m.type] + (m.type === 'wlan' ? '' : ' · ' + (lines.length > 1 ? lines.length + ' Adressen' : (lines[0] || '–')));
+    b.querySelector('.mtarget').textContent = t().types[m.type] + (m.type === 'wlan' ? '' : ' · ' + (lines.length > 1 ? lines.length + ' ' + t().addresses : (lines[0] || '–')));
     const res = b.querySelector('.mres'); res.classList.add(st.health);
-    res.textContent = st.detail || HEALTH_TEXT[st.health] || '';
-    if (st.health === 'dependent') res.textContent = 'grau (Folgefehler)';
-    b.setAttribute('aria-label', m.name + ': ' + (HEALTH_TEXT[st.health] || ''));
+    res.textContent = st.health === 'dependent' ? t().health.dependent : (detailText(st.detail) || t().health[st.health] || '');
+    b.setAttribute('aria-label', m.name + ': ' + (t().health[h] || ''));
     b.onclick = () => { sel = i; render(); };
     row.append(arrows, b);
     box.appendChild(row);
@@ -291,16 +397,16 @@ function move(i, d) {
   render();
 }
 
-// ---------- Editor ----------
+// ---------- editor ----------
 function renderEditor() {
   const m = cfg.modules[sel];
   $('editor').classList.toggle('hidden', !m);
   if (!m) return;
-  $('edTitle').textContent = 'Modul #' + (sel + 1);
+  $('edTitle').textContent = t().module + ' #' + (sel + 1);
   if (document.activeElement !== $('edName')) $('edName').value = m.name;
   const types = $('edTypes'); types.innerHTML = '';
-  for (const [k, label] of TYPES) {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+  for (const k of TYPE_KEYS) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = t().types[k];
     b.className = m.type === k ? 'on' : ''; b.setAttribute('aria-pressed', m.type === k);
     b.onclick = () => {
       if (m.type === k) return;
@@ -312,47 +418,50 @@ function renderEditor() {
     };
     types.appendChild(b);
   }
-  const t = TARGET[m.type];
-  $('edTargetWrap').classList.toggle('hidden', !t);
-  if (t) {
-    $('edTargetLabel').textContent = t[0];
-    $('edTarget').placeholder = t[1];
+  const tg = t().target[m.type];
+  $('edTargetWrap').classList.toggle('hidden', !tg);
+  if (tg) {
+    $('edTargetLabel').textContent = tg[0];
+    $('edTarget').placeholder = tg[1];
     $('edTarget').rows = (m.type === 'ping' || m.type === 'multi') ? 4 : 1;
     if (document.activeElement !== $('edTarget')) $('edTarget').value = m.target || '';
   }
   $('edHaRow').classList.toggle('hidden', m.type !== 'ha');
+  $('edWarn').placeholder = t().none;
   if (document.activeElement !== $('edOk')) $('edOk').value = m.okStates || '';
   if (document.activeElement !== $('edWarn')) $('edWarn').value = m.warnStates || '';
   $('edWarnMsWrap').classList.toggle('hidden', !['ping', 'http', 'port'].includes(m.type));
+  $('edWarnMs').placeholder = t().standard;
   if (document.activeElement !== $('edWarnMs')) $('edWarnMs').value = m.warnMs || '';
   const dep = $('edDep'); dep.innerHTML = '';
-  const none = document.createElement('option'); none.value = ''; none.textContent = '– nichts –'; dep.appendChild(none);
-  cfg.modules.forEach(o => { if (o.id === m.id) return; const op = document.createElement('option'); op.value = o.id; op.textContent = o.name || '(ohne Name)'; dep.appendChild(op); });
+  const none = document.createElement('option'); none.value = ''; none.textContent = t().nothing; dep.appendChild(none);
+  cfg.modules.forEach(o => { if (o.id === m.id) return; const op = document.createElement('option'); op.value = o.id; op.textContent = o.name || t().noName; dep.appendChild(op); });
   dep.value = m.dependsOn || '';
   const parent = cfg.modules.find(o => o.id === m.dependsOn);
-  $('edDepHint').textContent = parent
-    ? 'Fällt „' + parent.name + '“ aus, wird dieses Modul grau statt rot. So leuchtet nur die Ursache rot.'
-    : 'Ganz oben an der Wand: Grundlegendes wie WLAN hängt von nichts ab.';
-  $('edRule').textContent = RULES[m.type] + (t && t[2] ? ' – ' + t[2] : '');
-  $('edIdent').textContent = identifyId === m.id ? 'Blinken stoppen' : 'LED an der Wand blinken lassen';
+  $('edDepHint').textContent = parent ? t().depHint(parent.name) : t().depTop;
+  $('edRule').textContent = t().rules[m.type] + (tg && tg[2] ? ' – ' + tg[2] : '');
+  $('edIdent').textContent = identifyId === m.id ? t().stopBlink : t().blink;
+  $('edLabel').href = 'labels.html?lang=' + lang + '&text=' + encodeURIComponent(m.name || '');
 }
 
-// ---------- Einstellungen ----------
+// ---------- settings ----------
 function renderSettings(force) {
   const set = (id, v) => { if (force || document.activeElement !== $(id)) $(id).value = v; };
-  set('sName', cfg.name); set('sInterval', cfg.interval); set('sBright', cfg.brightness);
+  set('sName', cfg.name); set('sInterval', cfg.interval); set('sBright', cfg.brightness); set('sLang', cfg.language || 'auto');
   $('sNight').checked = cfg.night.enabled; $('nightRow').classList.toggle('hidden', !cfg.night.enabled);
   set('sNightFrom', cfg.night.from); set('sNightTo', cfg.night.to); set('sNightBright', cfg.night.brightness);
   set('sHaUrl', cfg.ha.url || '');
-  $('sHaToken').placeholder = cfg.ha.tokenSet ? 'gespeichert – leer lassen zum Behalten' : 'Token einfügen';
-  $('sPassword').placeholder = cfg.passwordSet ? 'gesetzt – leer lassen zum Behalten' : 'kein Passwort';
+  $('sHaToken').placeholder = cfg.ha.tokenSet ? t().tokenSaved : t().tokenPaste;
+  $('sPassword').placeholder = cfg.passwordSet ? t().pwSet : t().pwNone;
   set('sFails', cfg.failsBeforeRed); set('sPin', cfg.ledPin); set('sTz', cfg.timezone);
   $('title').textContent = cfg.name;
+  $('labelsLink').href = 'labels.html?lang=' + lang;
 }
 function bindSettings() {
   const num = (id, key, obj) => $(id).addEventListener('input', () => { (obj ? cfg[obj] : cfg)[key] = parseInt($(id).value || '0', 10); updateSavebar(); });
   const str = (id, key, obj) => $(id).addEventListener('input', () => { (obj ? cfg[obj] : cfg)[key] = $(id).value; updateSavebar(); });
   str('sName', 'name'); num('sInterval', 'interval'); num('sBright', 'brightness');
+  $('sLang').addEventListener('change', () => { cfg.language = $('sLang').value; setLang(); renderSettings(); render(); renderInfo(); });
   $('sNight').addEventListener('change', () => { cfg.night.enabled = $('sNight').checked; renderSettings(); updateSavebar(); });
   str('sNightFrom', 'from', 'night'); str('sNightTo', 'to', 'night'); num('sNightBright', 'brightness', 'night');
   str('sHaUrl', 'url', 'ha'); str('sHaToken', 'token', 'ha');
@@ -362,29 +471,30 @@ function bindSettings() {
 function bindEditor() {
   const field = (id, key, conv) => $(id).addEventListener('input', () => {
     const m = cfg.modules[sel]; if (!m) return; m[key] = conv ? conv($(id).value) : $(id).value; renderList(); updateSavebar();
+    if (key === 'name') $('edLabel').href = 'labels.html?lang=' + lang + '&text=' + encodeURIComponent(m.name || '');
   });
   field('edName', 'name'); field('edTarget', 'target'); field('edOk', 'okStates'); field('edWarn', 'warnStates');
   field('edWarnMs', 'warnMs', v => parseInt(v || '0', 10));
   $('edDep').addEventListener('change', () => { cfg.modules[sel].dependsOn = $('edDep').value; render(); });
   $('edDelete').onclick = () => {
     const m = cfg.modules[sel]; if (!m) return;
-    if (!confirm('Modul „' + m.name + '“ entfernen? Die Module darunter rücken eine Position nach oben.')) return;
+    if (!confirm(t().confirmDelete(m.name))) return;
     cfg.modules.splice(sel, 1);
     cfg.modules.forEach(o => { if (o.dependsOn === m.id) o.dependsOn = defaultDep(o.type, o.id); });
     sel = Math.max(0, sel - 1); render();
   };
   $('edIdent').onclick = async () => {
     const m = cfg.modules[sel]; if (!m) return;
-    if (dirty() && !saved.includes('"' + m.id + '"')) { toast('Erst speichern, dann blinken lassen.'); return; }
+    if (dirty() && !saved.includes('"' + m.id + '"')) { toast(t().saveFirst); return; }
     const on = identifyId !== m.id;
     try { await post('/api/identify', {id: on ? m.id : '', ms: 15000}); identifyId = on ? m.id : ''; render(); } catch (e) { toast(e.message); }
   };
   $('edTest').onclick = async () => {
     const m = cfg.modules[sel]; if (!m) return;
-    $('edTestResult').textContent = 'Teste …'; $('edTest').disabled = true;
+    $('edTestResult').textContent = t().testing; $('edTest').disabled = true;
     try {
       const r = await post('/api/test', m);
-      $('edTestResult').textContent = 'Ergebnis: ' + (HEALTH_TEXT[r.health] || r.health) + (r.detail ? ' (' + r.detail + ')' : '');
+      $('edTestResult').textContent = t().result + ': ' + (t().health[r.health] || r.health) + (r.detail ? ' (' + detailText(r.detail) + ')' : '');
     } catch (e) { $('edTestResult').textContent = e.message; }
     $('edTest').disabled = false;
   };
@@ -392,12 +502,12 @@ function bindEditor() {
 
 function render() { renderList(); renderEditor(); updateSavebar(); }
 
-// ---------- Laden, Speichern, Status ----------
+// ---------- load, save, status ----------
 async function loadConfig() {
   cfg = await api('/api/config');
   saved = JSON.stringify(cfg);
   if (sel >= cfg.modules.length) sel = Math.max(0, cfg.modules.length - 1);
-  renderSettings(true); render();
+  setLang(); renderSettings(true); render();
 }
 async function saveConfig() {
   $('save').disabled = true;
@@ -405,59 +515,65 @@ async function saveConfig() {
     const r = await post('/api/config', cfg);
     $('sHaToken').value = ''; $('sPassword').value = ''; $('sClearPw').checked = false;
     await loadConfig();
-    toast(r.restartNeeded ? 'Gespeichert. Der neue Name gilt nach einem Neustart.' : 'Gespeichert');
+    toast(r.restartNeeded ? t().savedRestart : t().saved);
   } catch (e) { toast(e.message); }
   $('save').disabled = false;
+}
+function renderInfo() {
+  const s = lastStatus; if (!s) return;
+  $('host').textContent = s.hostname + '.local · ' + s.wifi.ip;
+  $('pWifi').style.background = s.wifi.connected ? '#22c55e' : '#ef4444';
+  $('tWifi').textContent = s.wifi.connected ? (s.wifi.ssid || 'WiFi') : t().wifiOff;
+  $('pillHa').classList.toggle('hidden', !s.haConfigured);
+  $('pHa').style.background = '#22c55e';
+  $('pillTime').classList.toggle('hidden', !s.time); $('tTime').textContent = s.time || '';
+  const up = s.uptime, d = Math.floor(up / 86400), h = Math.floor(up % 86400 / 3600), mi = Math.floor(up % 3600 / 60);
+  const k = t().info;
+  const info = [[k[0], s.version], [k[1], 'http://' + s.hostname + '.local'], [k[2], s.wifi.ip], [k[3], s.wifi.rssi + ' dBm'], [k[4], (d ? d + ' ' + t().days + ' ' : '') + h + ' h ' + mi + ' min']];
+  $('sysInfo').innerHTML = '';
+  for (const [a, b] of info) { const x = document.createElement('span'); x.textContent = a; const y = document.createElement('span'); y.textContent = b; $('sysInfo').append(x, y); }
 }
 async function pollStatus() {
   try {
     const s = await api('/api/status');
+    lastStatus = s;
     status = {}; for (const m of s.modules) status[m.id] = m;
     identifyId = s.identify || '';
-    $('host').textContent = s.hostname + '.local · ' + s.wifi.ip;
-    $('pWifi').style.background = s.wifi.connected ? '#22c55e' : '#ef4444';
-    $('tWifi').textContent = s.wifi.connected ? (s.wifi.ssid || 'WLAN') : 'WLAN getrennt';
-    $('pillHa').classList.toggle('hidden', !s.haConfigured);
-    $('pHa').style.background = '#22c55e';
-    $('pillTime').classList.toggle('hidden', !s.time); $('tTime').textContent = s.time || '';
-    const up = s.uptime, d = Math.floor(up / 86400), h = Math.floor(up % 86400 / 3600), mi = Math.floor(up % 3600 / 60);
-    const info = [['Version', s.version], ['Adresse', 'http://' + s.hostname + '.local'], ['IP', s.wifi.ip], ['Empfang', s.wifi.rssi + ' dBm'], ['Läuft seit', (d ? d + ' T ' : '') + h + ' h ' + mi + ' min']];
-    $('sysInfo').innerHTML = '';
-    for (const [k, v] of info) { const a = document.createElement('span'); a.textContent = k; const b = document.createElement('span'); b.textContent = v; $('sysInfo').append(a, b); }
-    if (cfg) { renderList(); $('edIdent').textContent = identifyId === (cfg.modules[sel] || {}).id ? 'Blinken stoppen' : 'LED an der Wand blinken lassen'; }
+    renderInfo();
+    if (cfg) { renderList(); $('edIdent').textContent = identifyId === (cfg.modules[sel] || {}).id ? t().stopBlink : t().blink; }
   } catch (e) {}
 }
 
 $('addMod').onclick = () => {
-  const m = {id: newId(), name: 'Neues Modul', type: 'ping', target: '', dependsOn: '', warnMs: 0, okStates: '', warnStates: ''};
+  const m = {id: newId(), name: t().newModule, type: 'ping', target: '', dependsOn: '', warnMs: 0, okStates: '', warnStates: ''};
   m.dependsOn = defaultDep('ping', m.id);
   cfg.modules.push(m); sel = cfg.modules.length - 1; render();
   $('edName').focus(); $('edName').select();
 };
 $('save').onclick = saveConfig;
-$('discard').onclick = () => { cfg = JSON.parse(saved); renderSettings(true); render(); };
-$('btnRestart').onclick = async () => { if (!confirm('StatusWall neu starten?')) return; try { await post('/api/restart'); toast('Startet neu …'); setTimeout(() => location.reload(), 8000); } catch (e) { toast(e.message); } };
+$('discard').onclick = () => { cfg = JSON.parse(saved); setLang(); renderSettings(true); render(); renderInfo(); };
+$('btnRestart').onclick = async () => { if (!confirm(t().confirmRestart)) return; try { await post('/api/restart'); toast(t().restarting); setTimeout(() => location.reload(), 8000); } catch (e) { toast(e.message); } };
 $('btnWifiReset').onclick = async () => {
-  if (!confirm('WLAN-Zugangsdaten löschen? Danach öffnet die StatusWall wieder den Hotspot „StatusWall-Setup“ zum Einrichten.')) return;
-  try { await post('/api/wifi/reset'); toast('WLAN gelöscht. Verbinde dich mit „StatusWall-Setup“.'); } catch (e) { toast(e.message); }
+  if (!confirm(t().confirmWifi)) return;
+  try { await post('/api/wifi/reset'); toast(t().wifiDeleted); } catch (e) { toast(e.message); }
 };
 $('fwFile').onchange = () => { $('fwUpload').disabled = !$('fwFile').files.length; };
 $('fwUpload').onclick = () => {
   const f = $('fwFile').files[0]; if (!f) return;
   const fd = new FormData(); fd.append('firmware', f, f.name);
   const x = new XMLHttpRequest(); x.open('POST', '/api/update');
-  x.upload.onprogress = (e) => { if (e.lengthComputable) $('fwUpload').textContent = 'Lädt … ' + Math.round(e.loaded / e.total * 100) + ' %'; };
+  x.upload.onprogress = (e) => { if (e.lengthComputable) $('fwUpload').textContent = t().uploading + Math.round(e.loaded / e.total * 100) + ' %'; };
   x.onload = () => {
-    $('fwUpload').textContent = 'Firmware hochladen';
-    if (x.status === 200) { toast('Update erfolgreich, startet neu …'); setTimeout(() => location.reload(), 10000); }
-    else { let m = 'Update fehlgeschlagen'; try { m = JSON.parse(x.responseText).error; } catch (e) {} toast(m); }
+    $('fwUpload').textContent = t().upload;
+    if (x.status === 200) { toast(t().updateOk); setTimeout(() => location.reload(), 10000); }
+    else { let msg = t().updateFail; try { msg = JSON.parse(x.responseText).error; } catch (e) {} toast(msg); }
   };
-  x.onerror = () => toast('Verbindung abgebrochen');
+  x.onerror = () => toast(t().connLost);
   $('fwUpload').disabled = true; x.send(fd);
 };
 window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
 
-bindSettings(); bindEditor();
+applyTexts(); bindSettings(); bindEditor();
 loadConfig().then(pollStatus).catch(e => toast(e.message));
 setInterval(pollStatus, 3000);
 </script>

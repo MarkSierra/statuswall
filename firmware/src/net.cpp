@@ -17,15 +17,15 @@ bool apActive = false;
 bool mdnsStarted = false;
 uint32_t disconnectedSince = 0;
 uint32_t lastReconnect = 0;
-const uint32_t AP_AFTER_MS = 120000;  // bei Verbindungsproblemen Hotspot nach 2 Minuten zusätzlich öffnen
+const uint32_t AP_AFTER_MS = 120000;  // without connection, also open the setup hotspot after 2 minutes
 
 void startAp() {
   if (apActive) return;
   WiFi.mode(storedSsid.isEmpty() ? WIFI_AP : WIFI_AP_STA);
   WiFi.softAP(Net::setupSsid().c_str());
-  dns.start(53, "*", WiFi.softAPIP());  // Captive Portal: jede Adresse zeigt auf die Einrichtungsseite
+  dns.start(53, "*", WiFi.softAPIP());  // captive portal: every name points to the setup page
   apActive = true;
-  Serial.printf("[net] Einrichtungs-Hotspot \"%s\" aktiv, http://%s\n", Net::setupSsid().c_str(),
+  Serial.printf("[net] setup hotspot \"%s\" active, http://%s\n", Net::setupSsid().c_str(),
                 WiFi.softAPIP().toString().c_str());
 }
 
@@ -35,11 +35,11 @@ void stopAp() {
   WiFi.softAPdisconnect(true);
   WiFi.mode(WIFI_STA);
   apActive = false;
-  Serial.println("[net] Einrichtungs-Hotspot beendet");
+  Serial.println("[net] setup hotspot stopped");
 }
 
 void onConnected() {
-  Serial.printf("[net] verbunden mit %s, IP %s\n", storedSsid.c_str(), WiFi.localIP().toString().c_str());
+  Serial.printf("[net] connected to %s, IP %s\n", storedSsid.c_str(), WiFi.localIP().toString().c_str());
   Config::lock();
   String tz = Config::get().timezone;
   Config::unlock();
@@ -49,7 +49,7 @@ void onConnected() {
     if (MDNS.begin(host.c_str())) {
       MDNS.addService("http", "tcp", 80);
       mdnsStarted = true;
-      Serial.printf("[net] erreichbar unter http://%s.local\n", host.c_str());
+      Serial.printf("[net] reachable at http://%s.local\n", host.c_str());
     }
   }
 }
@@ -106,13 +106,13 @@ void loop() {
   }
   if (!connected) {
     if (wasConnected) disconnectedSince = millis();
-    // regelmäßig neu versuchen; die WLAN-LED zeigt den Ausfall an
+    // keep retrying; the WiFi LED shows the outage
     if (millis() - lastReconnect > 15000) {
       lastReconnect = millis();
       WiFi.disconnect();
       WiFi.begin(storedSsid.c_str(), storedPass.c_str());
     }
-    // Falls sich das WLAN-Passwort geändert hat: Hotspot zusätzlich öffnen
+    // in case the WiFi password changed: also open the setup hotspot
     if (!apActive && millis() - disconnectedSince > AP_AFTER_MS) startAp();
   }
   wasConnected = connected;

@@ -8,8 +8,8 @@ struct CheckResult {
 };
 
 namespace Checks {
-// Startet die Hintergrund-Aufgabe, die alle Module regelmäßig prüft.
+// starts the background task that checks all modules regularly
 void begin();
-// Eine einzelne Prüfung ausführen (blockiert, nur aus der Prüf-Aufgabe oder für "Testen" verwenden).
+// runs a single check (blocking; used by the check task and the "test" button)
 CheckResult run(const ModuleConfig &m, const AppConfig &cfg);
 }  // namespace Checks

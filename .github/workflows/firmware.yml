@@ -1,18 +1,13 @@
-name: Firmware
+name: Firmware & website
 
-# Baut die Firmware bei jedem Push. Auf dem Hauptzweig wird außerdem die
-# Installationsseite (GitHub Pages) mit der neuen Firmware veröffentlicht.
-# Einmalig nötig: Repository > Settings > Pages > Source: "GitHub Actions".
+# Builds the firmware on every push and publishes the website (installer, demo,
+# label generator) with GitHub Pages from the default branch.
+# One-time setup: Settings > Pages > Source: "GitHub Actions".
+# Note: GitHub Pages for private repositories needs a paid GitHub plan.
 
 on:
   push:
-    paths:
-      - "firmware/**"
-      - "installer/**"
-      - ".github/workflows/firmware.yml"
   pull_request:
-    paths:
-      - "firmware/**"
   workflow_dispatch:
 
 permissions:
@@ -30,26 +25,29 @@ jobs:
         with:
           path: ~/.platformio
           key: pio-${{ hashFiles('firmware/platformio.ini') }}
-      - name: PlatformIO installieren
+      - name: Install PlatformIO
         run: pip install platformio
-      - name: Version bestimmen
+      - name: Version
         run: echo "SW_VERSION=$(date +%Y.%m.%d)-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
-      - name: Firmware bauen
+      - name: Build firmware
         run: firmware/tools/build_release.sh
+      - name: Build website
+        run: python firmware/tools/build_site.py
       - uses: actions/upload-artifact@v4
         with:
           name: statuswall-firmware
-          path: installer/firmware/
-      - name: Seite für GitHub Pages vorbereiten
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+          path: firmware/dist/
+      - name: Prepare GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
         uses: actions/upload-pages-artifact@v3
         with:
-          path: installer/
+          path: _site/
 
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
     needs: build
     runs-on: ubuntu-latest
+    continue-on-error: true   # Pages may not be enabled (yet)
     permissions:
       pages: write
       id-token: write

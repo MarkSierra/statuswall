@@ -18,7 +18,7 @@ struct Rgb {
   uint8_t r, g, b;
 };
 
-// Farben bei voller Helligkeit; die Helligkeit wird danach skaliert.
+// colours at full brightness; scaled by the brightness setting
 const Rgb GREEN = {0, 255, 40};
 const Rgb YELLOW = {255, 150, 0};
 const Rgb RED = {255, 0, 0};
@@ -34,13 +34,13 @@ uint32_t scaled(const Rgb &c, uint16_t level) {
 bool isNight(const AppConfig &cfg) {
   if (!cfg.night.enabled) return false;
   time_t now = time(nullptr);
-  if (now < 1700000000) return false;  // Uhrzeit noch nicht bekannt
+  if (now < 1700000000) return false;  // time not known yet
   struct tm t;
   localtime_r(&now, &t);
   uint16_t m = t.tm_hour * 60 + t.tm_min;
   if (cfg.night.fromMin == cfg.night.toMin) return false;
   if (cfg.night.fromMin < cfg.night.toMin) return m >= cfg.night.fromMin && m < cfg.night.toMin;
-  return m >= cfg.night.fromMin || m < cfg.night.toMin;  // über Mitternacht
+  return m >= cfg.night.fromMin || m < cfg.night.toMin;  // across midnight
 }
 
 void ensureStrip(uint8_t pin, uint16_t count) {
@@ -51,7 +51,7 @@ void ensureStrip(uint8_t pin, uint16_t count) {
   strip.updateLength(count ? count : 1);
   strip.setPin(pin);
   strip.begin();
-  strip.setBrightness(255);  // Helligkeit rechnen wir selbst
+  strip.setBrightness(255);  // brightness is applied in scaled()
   currentPin = pin;
   currentCount = count;
 }
@@ -91,7 +91,7 @@ void update() {
   uint32_t t = now - modeSince;
 
   if (mode == Mode::Boot) {
-    // eine LED nach der anderen kurz weiß
+    // one LED after the other briefly white
     for (size_t i = 0; i < ids.size(); i++) {
       bool on = (t / 120) % (ids.size() + 2) == i;
       strip.setPixelColor(i, on ? scaled(WHITE, dayLevel / 2 + 4) : 0);
@@ -101,7 +101,7 @@ void update() {
   }
 
   if (mode == Mode::Setup) {
-    // langsames Atmen in Weiß: "Bitte WLAN einrichten"
+    // slow white breathing: "please set up WiFi"
     float phase = (sin(t / 700.0f) + 1.0f) / 2.0f;
     uint16_t l = 4 + phase * (dayLevel / 2);
     for (size_t i = 0; i < ids.size(); i++) strip.setPixelColor(i, scaled(WHITE, l));
@@ -128,7 +128,7 @@ void update() {
         case Health::Fail: color = blinkOn ? scaled(RED, level) : 0; break;
         case Health::Dependent: color = scaled(GREY, max<uint16_t>(level / 3, 2)); break;
         default: {
-          // noch nicht geprüft: schwach atmend
+          // not checked yet: faint breathing
           float phase = (sin(now / 400.0f) + 1.0f) / 2.0f;
           color = scaled(WHITE, 2 + phase * max<uint16_t>(level / 4, 2));
         }

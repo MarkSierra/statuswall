@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StatusWall – Labels</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f5f2;color:#1d1d1f;font-size:15px}
+main{max-width:980px;margin:0 auto;padding:24px 18px 50px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:24px;margin:0}
+h2{font-size:17px;margin:0}
+.card{background:#fff;border:1px solid #e2dfd9;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.cols{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.cols>.card{flex:1 1 380px}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#3c3c41}
+textarea,input,select{border:1px solid #d6d2cb;border-radius:8px;padding:9px 11px;font:inherit;font-weight:400;color:#1d1d1f;background:#fff}
+textarea{min-height:150px;resize:vertical}
+input[type=range]{padding:0;accent-color:#2563eb}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #d6d2cb;background:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#1d1d1f;display:flex;align-items:center;gap:8px}
+.seg button.on{border-color:#17181a;box-shadow:inset 0 0 0 1px #17181a}
+.sw{width:18px;height:18px;border-radius:4px;border:1px solid #9a9aa0}
+.btn{min-height:44px;padding:0 18px;border-radius:9px;border:0;background:#2563eb;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:#1d4ed8}
+.btn:disabled{opacity:.5}
+.hint{font-size:13px;color:#5f5f65;line-height:1.5;margin:0}
+.steps{margin:0;padding-left:20px;line-height:1.6;font-size:14px}
+.prev{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto;padding:4px}
+canvas{width:100%;max-width:520px;height:auto;border-radius:4px}
+.lang{display:flex;gap:4px}
+.lang button{border:1px solid #d6d2cb;background:#fff;border-radius:7px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.lang button.on{background:#17181a;color:#fff;border-color:#17181a}
+.warn{color:#a16207}
+:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1 data-t="title">Label generator</h1>
+      <p class="hint" data-t="intro">Creates a 3D print file for your labels – right here in the browser, nothing is uploaded.</p>
+    </div>
+    <div class="lang"><button type="button" data-lang="de">Deutsch</button><button type="button" data-lang="en">English</button></div>
+  </header>
+
+  <div class="cols">
+    <section class="card">
+      <label><span data-t="namesLabel">Names (one per line)</span>
+        <textarea id="names" spellcheck="false"></textarea>
+      </label>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:600;color:#3c3c41" data-t="variant">Color</span>
+        <div class="seg" id="variant">
+          <button type="button" data-v="black"><span class="sw" style="background:#1c1d1f"></span><span data-t="vBlack">Black, white text</span></button>
+          <button type="button" data-v="white"><span class="sw" style="background:#fff"></span><span data-t="vWhite">White, black text</span></button>
+        </div>
+      </div>
+      <label><span data-t="size">Text height</span> <span id="sizeVal" class="hint" style="font-weight:400"></span>
+        <input id="size" type="range" min="5" max="10" step="0.5" value="8">
+      </label>
+      <button class="btn" id="download" type="button" data-t="download">Download STL</button>
+      <p class="hint" id="count"></p>
+    </section>
+
+    <section class="card">
+      <h2 data-t="preview">Preview</h2>
+      <div class="prev" id="prev"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2 data-t="howTitle">How to print</h2>
+    <ol class="steps" id="steps"></ol>
+    <p class="hint" data-t="note">Layer height 0.2 mm, no supports, do not rotate the file. All labels in one file are printed together with a single pause.</p>
+  </section>
+</main>
+
+<script src="vendor/opentype.min.js"></script>
+<script src="vendor/earcut.min.js"></script>
+<script>
+// Font: embedded as base64 when this page is built into the firmware / website, otherwise loaded from vendor/
+const FONT_B64 = "@FONT_B64@";
+
+const T = {
+  de: {
+    title: 'Label-Generator', intro: 'Erzeugt die 3D-Druckdatei für deine Labels – direkt hier im Browser, es wird nichts hochgeladen.',
+    namesLabel: 'Namen (einer pro Zeile)', variant: 'Farbe', vBlack: 'Schwarz, weiße Schrift', vWhite: 'Weiß, schwarze Schrift',
+    size: 'Schrifthöhe', download: 'STL herunterladen', preview: 'Vorschau', howTitle: 'So wird gedruckt',
+    note: 'Schichthöhe 0,2 mm, keine Stützen, Datei nicht drehen. Alle Labels einer Datei werden zusammen mit nur einer Pause gedruckt.',
+    count: (n, rows) => n + (n === 1 ? ' Label' : ' Labels') + (rows ? ' · passt auf ein 256-mm-Druckbett' : ''),
+    tooMany: 'Zu viele Labels für ein Druckbett – bitte auf mehrere Dateien aufteilen (max. 20).',
+    shrunk: 'Text wurde verkleinert, damit er passt.',
+    steps: (a, b) => [
+      'Mit <b>' + a + '</b>em Filament starten.',
+      'Im Slicer eine <b>Pause bei 0,4 mm</b> einfügen (vor Schicht 3). ElegooSlicer/OrcaSlicer: Vorschau → Schieberegler auf Schicht 3 → Rechtsklick → „Pause hinzufügen“. Nicht „Farbwechsel (M600)“.',
+      'Bei der Pause auf <b>' + b + '</b>es Filament wechseln und fortsetzen.',
+      'Label mit der Schrift nach vorne von rechts in das Modul schieben.',
+    ],
+    black: 'schwarz', white: 'weiß',
+  },
+  en: {
+    title: 'Label generator', intro: 'Creates a 3D print file for your labels – right here in the browser, nothing is uploaded.',
+    namesLabel: 'Names (one per line)', variant: 'Color', vBlack: 'Black, white text', vWhite: 'White, black text',
+    size: 'Text height', download: 'Download STL', preview: 'Preview', howTitle: 'How to print',
+    note: 'Layer height 0.2 mm, no supports, do not rotate the file. All labels in one file are printed together with a single pause.',
+    count: (n, rows) => n + (n === 1 ? ' label' : ' labels') + (rows ? ' · fits on a 256 mm print bed' : ''),
+    tooMany: 'Too many labels for one print bed – please split into several files (max. 20).',
+    shrunk: 'Text was scaled down to fit.',
+    steps: (a, b) => [
+      'Start with <b>' + a + '</b> filament.',
+      'Add a <b>pause at 0.4 mm</b> in your slicer (before layer 3). ElegooSlicer/OrcaSlicer: preview → move the slider to layer 3 → right-click → "Add pause". Do not use "color change (M600)".',
+      'At the pause, switch to <b>' + b + '</b> filament and resume.',
+      'Slide the label into the module from the right, text facing forward.',
+    ],
+    black: 'black', white: 'white',
+  },
+};
+
+// ---------- Geometry (mm), must match hardware/statuswall.scad ----------
+const B = 100, CH_X = 5, SPIEL = 0.25, OVER = 1;
+const L = B - CH_X + OVER - SPIEL;      // label length
+const D = 1.2;                          // thickness
+const HB = 20 / 2;                      // half height at the back
+const HF = HB - D;                      // half height at the front (45° edges)
+const T1 = 0.4;                         // first color layer = pause height
+const CIRCLE_X = 10, CIRCLE_R = 5.5;    // LED window
+const TEXT_X = 21, TEXT_MAX_W = L - TEXT_X - 3;
+const CAP = 0.727;                      // Inter cap height / em
+
+let font = null;
+let lang = 'en', variant = 'black';
+
+function half(z) { return HF + z; }      // half height at depth z
+
+// ---------- Font outlines -> polygons ----------
+function flatten(cmds) {
+  const polys = []; let cur = null, x = 0, y = 0;
+  const N = 6;
+  for (const c of cmds) {
+    if (c.type === 'M') { cur = [[c.x, c.y]]; polys.push(cur); x = c.x; y = c.y; }
+    else if (c.type === 'L') { cur.push([c.x, c.y]); x = c.x; y = c.y; }
+    else if (c.type === 'Q') {
+      for (let i = 1; i <= N; i++) { const t = i / N, u = 1 - t;
+        cur.push([u*u*x + 2*u*t*c.x1 + t*t*c.x, u*u*y + 2*u*t*c.y1 + t*t*c.y]); }
+      x = c.x; y = c.y;
+    } else if (c.type === 'C') {
+      for (let i = 1; i <= N; i++) { const t = i / N, u = 1 - t;
+        cur.push([u*u*u*x + 3*u*u*t*c.x1 + 3*u*t*t*c.x2 + t*t*t*c.x, u*u*u*y + 3*u*u*t*c.y1 + 3*u*t*t*c.y2 + t*t*t*c.y]); }
+      x = c.x; y = c.y;
+    }
+  }
+  return polys.map(p => {
+    const q = p.filter((v, i) => i === 0 || Math.hypot(v[0] - p[i-1][0], v[1] - p[i-1][1]) > 1e-4);
+    if (q.length > 2 && Math.hypot(q[0][0] - q[q.length-1][0], q[0][1] - q[q.length-1][1]) < 1e-4) q.pop();
+    // drop points lying on a straight line between their neighbours (they cause T-junctions in the triangulation)
+    let changed = true;
+    while (changed && q.length > 3) {
+      changed = false;
+      for (let i = 0; i < q.length; i++) {
+        const a = q[(i + q.length - 1) % q.length], m = q[i], c = q[(i + 1) % q.length];
+        const cross = (m[0]-a[0])*(c[1]-m[1]) - (m[1]-a[1])*(c[0]-m[0]);
+        const dot = (m[0]-a[0])*(c[0]-m[0]) + (m[1]-a[1])*(c[1]-m[1]);
+        if (Math.abs(cross) < 1e-6 && dot > 0) { q.splice(i, 1); changed = true; break; }
+      }
+    }
+    return q;
+  }).filter(p => p.length >= 3);
+}
+function area(p) { let a = 0; for (let i = 0; i < p.length; i++) { const [x1, y1] = p[i], [x2, y2] = p[(i+1) % p.length]; a += x1*y2 - x2*y1; } return a / 2; }
+function inside(pt, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function orient(p, ccw) { return (area(p) > 0) === ccw ? p : p.slice().reverse(); }
+function circle(cx, cy, r, n = 48) { const p = []; for (let i = 0; i < n; i++) { const a = 2*Math.PI*i/n; p.push([cx + r*Math.cos(a), cy + r*Math.sin(a)]); } return p; }
+
+// Text as contours in label coordinates. Glyph "up" points to -y, so the text reads correctly from the front.
+function textContours(text, capMm) {
+  let size = capMm / CAP;
+  let path = font.getPath(text, 0, 0, size);
+  let bb = path.getBoundingBox();
+  let scale = 1, shrunk = false;
+  const w = bb.x2 - bb.x1;
+  if (w > TEXT_MAX_W) { scale = TEXT_MAX_W / w; shrunk = true; }
+  const capH = capMm * scale;
+  path = font.getPath(text, 0, 0, size * scale);
+  bb = path.getBoundingBox();
+  const dx = TEXT_X - bb.x1, dy = capH / 2;
+  // tiny deterministic offset per point (< 0.001 mm): avoids exactly collinear points (letters standing on the
+  // same baseline), which would otherwise give the triangulation T-junctions
+  let n = 0;
+  const jitter = () => { n++; return ((Math.sin(n * 12.9898) * 43758.5453) % 1) * 4e-4; };
+  const polys = flatten(path.commands).map(p => p.map(([x, y]) => [x + dx + jitter(), y + dy + jitter()]));
+  return { polys, shrunk };
+}
+
+// Splits contours into regions by nesting depth.
+// materialParity 1: "face minus ink" (outline + odd-depth contours are material, even-depth are holes)
+// materialParity 0: "ink" (even-depth contours are material, odd-depth children are holes)
+// Returns [{outer, holes}] with outer CCW and holes CW.
+function regions(contours, outline, materialParity) {
+  const depth = contours.map((p, i) => contours.reduce((d, q, j) => d + (i !== j && Math.abs(area(q)) > Math.abs(area(p)) && inside(p[0], q) ? 1 : 0), 0));
+  const parentOf = (i) => {
+    let best = -1, bestA = Infinity;
+    contours.forEach((q, j) => { if (j !== i && depth[j] === depth[i] - 1 && inside(contours[i][0], q)) { const a = Math.abs(area(q)); if (a < bestA) { bestA = a; best = j; } } });
+    return best;
+  };
+  const out = [], idx = new Map();
+  if (outline) out.push({ outer: orient(outline, true), holes: [] });
+  contours.forEach((p, i) => { if (depth[i] % 2 === materialParity) { idx.set(i, out.length); out.push({ outer: orient(p, true), holes: [] }); } });
+  contours.forEach((p, i) => {
+    if (depth[i] % 2 !== materialParity) {
+      const par = depth[i] === 0 ? -1 : parentOf(i);
+      const target = par < 0 ? (outline ? out[0] : null) : out[idx.get(par)];
+      if (target) target.holes.push(orient(p, false));
+    }
+  });
+  return out;
+}
+
+// ---------- Mesh building ----------
+function addTri(tris, a, b, c) { tris.push([a, b, c]); }
+function capFace(tris, outer, holes, z, up) {
+  const flat = [], holeIdx = [];
+  for (const [x, y] of outer) flat.push(x, y);
+  for (const h of holes) { holeIdx.push(flat.length / 2); for (const [x, y] of h) flat.push(x, y); }
+  const ids = earcut.default(flat, holeIdx, 2);
+  const V = (i) => [flat[2*i], flat[2*i+1], z];
+  for (let i = 0; i < ids.length; i += 3) {
+    const a = V(ids[i]), b = V(ids[i+1]), c = V(ids[i+2]);
+    const nz = (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]);
+    if ((nz > 0) === up) addTri(tris, a, b, c); else addTri(tris, a, c, b);
+  }
+}
+// Side walls between two loops with the same number of points. CCW loop = material inside, CW = hole;
+// the normals point out of the material.
+function walls(tris, loopBottom, loopTop, z0, z1) {
+  const n = loopBottom.length;
+  for (let i = 0; i < n; i++) {
+    const a0 = [...loopBottom[i], z0], b0 = [...loopBottom[(i+1) % n], z0];
+    const a1 = [...loopTop[i], z1], b1 = [...loopTop[(i+1) % n], z1];
+    addTri(tris, a0, b0, b1); addTri(tris, a0, b1, a1);
+  }
+}
+function rect(h) { return [[0, -h], [L, -h], [L, h], [0, h]]; }   // CCW in x/y
+
+// One closed solid per label:
+//   z = 0 (front, lies on the print bed): face with recesses for the text (and, black variant, the LED circle)
+//   z = T1: "ceilings" of these recesses = where the second filament shows through
+//   white variant: the LED circle is open from the back down to z = T1, so the light only passes the thin white front
+function labelMesh(text, capMm, variant) {
+  const tris = [];
+  const { polys, shrunk } = textContours(text, capMm);
+  const circ = circle(CIRCLE_X, 0, CIRCLE_R);
+  const frontContours = variant === 'black' ? [circ, ...polys] : polys;
+
+  // front face and recess walls
+  const face = regions(frontContours, rect(half(0)), 1);
+  face.forEach((m, k) => {
+    capFace(tris, k === 0 ? orient(rect(half(0)), true) : m.outer, m.holes, 0, false);
+    for (const h of m.holes) walls(tris, h, h, 0, T1);
+    if (k > 0) walls(tris, m.outer, m.outer, 0, T1);   // island (e.g. inside of an "o"), outer is CCW
+  });
+  // recess ceilings at z = T1, facing the bed
+  for (const r of regions(frontContours, null, 0)) capFace(tris, r.outer, r.holes, T1, false);
+
+  // outline with 45° edges, from front to back in one piece
+  walls(tris, orient(rect(half(0)), true), orient(rect(half(D)), true), 0, D);
+
+  // back face
+  const backHoles = variant === 'white' ? [orient(circ, false)] : [];
+  capFace(tris, orient(rect(half(D)), true), backHoles, D, true);
+  if (variant === 'white') {
+    walls(tris, orient(circ, false), orient(circ, false), T1, D);
+    capFace(tris, orient(circ, true), [], T1, true);
+  }
+  return { tris, shrunk };
+}
+
+function stlBinary(tris) {
+  const buf = new ArrayBuffer(84 + tris.length * 50);
+  const dv = new DataView(buf);
+  const header = 'StatusWall label';
+  for (let i = 0; i < header.length; i++) dv.setUint8(i, header.charCodeAt(i));
+  dv.setUint32(80, tris.length, true);
+  let o = 84;
+  for (const [a, b, c] of tris) {
+    const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2], vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+    let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+    const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    for (const v of [nx, ny, nz, ...a, ...b, ...c]) { dv.setFloat32(o, v, true); o += 4; }
+    dv.setUint16(o, 0, true); o += 2;
+  }
+  return buf;
+}
+
+// ---------- UI ----------
+const $ = (id) => document.getElementById(id);
+function names() { return $('names').value.split('\n').map(s => s.trim()).filter(Boolean); }
+const MAX = 20, GAP_X = 6, GAP_Y = 4;
+
+function drawPreview(text, capMm) {
+  const c = document.createElement('canvas');
+  const s = 5;  // px per mm
+  c.width = Math.round(L * s); c.height = Math.round(2 * HF * s);
+  const g = c.getContext('2d');
+  const bg = variant === 'black' ? '#1c1d1f' : '#f4f3ef', ink = variant === 'black' ? '#f4f4f4' : '#1c1d1f';
+  g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#22c55e'; g.beginPath(); g.arc(CIRCLE_X * s, HF * s, CIRCLE_R * s, 0, 2*Math.PI); g.fill();
+  const { polys } = textContours(text, capMm);
+  g.fillStyle = ink; g.beginPath();
+  for (const p of polys) { p.forEach(([x, y], i) => { const X = x * s, Y = (y + HF) * s; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); }
+  g.fill('evenodd');
+  return c;
+}
+
+function update() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { const v = t[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  document.querySelectorAll('#variant button').forEach(b => b.classList.toggle('on', b.dataset.v === variant));
+  const cap = parseFloat($('size').value);
+  $('sizeVal').textContent = cap.toFixed(1).replace('.', lang === 'de' ? ',' : '.') + ' mm';
+  const [first, second] = variant === 'black' ? [t.black, t.white] : [t.white, t.black];
+  $('steps').innerHTML = t.steps(first, second).map(s => '<li>' + s + '</li>').join('');
+  const list = names();
+  if (!font) return;
+  const prev = $('prev'); prev.innerHTML = '';
+  let shrunk = false;
+  for (const n of list.slice(0, MAX)) {
+    prev.appendChild(drawPreview(n, cap));
+    if (textContours(n, cap).shrunk) shrunk = true;
+  }
+  let msg = list.length ? t.count(list.length, list.length <= MAX) : '';
+  if (list.length > MAX) msg = t.tooMany;
+  if (shrunk) msg += ' · ' + t.shrunk;
+  $('count').textContent = msg;
+  $('count').classList.toggle('warn', list.length > MAX);
+  $('download').disabled = !list.length || list.length > MAX;
+}
+
+function download() {
+  const list = names().slice(0, MAX), cap = parseFloat($('size').value);
+  const all = [];
+  list.forEach((n, i) => {
+    const col = i % 2, row = Math.floor(i / 2);
+    const ox = col * (L + GAP_X), oy = row * (2 * HB + GAP_Y);
+    for (const tri of labelMesh(n, cap, variant).tris) all.push(tri.map(([x, y, z]) => [x + ox, y + oy, z]));
+  });
+  const blob = new Blob([stlBinary(all)], { type: 'model/stl' });
+  const a = document.createElement('a');
+  const base = list.length === 1 ? list[0].replace(/[^\p{L}\p{N}_-]+/gu, '_') : 'labels';
+  a.href = URL.createObjectURL(blob); a.download = 'statuswall-' + base + '-' + variant + '.stl';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+async function loadFont() {
+  let buf;
+  if (!FONT_B64.startsWith('@')) {
+    const bin = atob(FONT_B64); const u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    buf = u.buffer;
+  } else {
+    buf = await (await fetch('vendor/inter-bold.woff')).arrayBuffer();
+  }
+  font = opentype.parse(buf);
+}
+
+// start values from the address, e.g. labels.html?text=Cameras&variant=white&lang=de
+const q = new URLSearchParams(location.search);
+lang = q.get('lang') || ((navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en');
+variant = q.get('variant') === 'white' ? 'white' : 'black';
+$('names').value = q.get('text') || (lang === 'de' ? 'WLAN\nInternet\nHome Assistant\nKameras' : 'WiFi\nInternet\nHome Assistant\nCameras');
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.lang; update(); });
+document.querySelectorAll('#variant button').forEach(b => b.onclick = () => { variant = b.dataset.v; update(); });
+$('names').addEventListener('input', update);
+$('size').addEventListener('input', update);
+$('download').onclick = download;
+update();
+loadFont().then(update).catch(e => { $('count').textContent = 'Font error: ' + e.message; });
+
+// exported for tests
+window.StatusWallLabels = { labelMesh, stlBinary, loadFont, ready: () => !!font };
+</script>
+</body>
+</html>

@@ -29,7 +29,7 @@ void loadDefaults(AppConfig &c) {
   c = AppConfig();
   ModuleConfig wlan;
   wlan.id = Config::newId();
-  wlan.name = "WLAN";
+  wlan.name = "WiFi";  // renamed to "WLAN" when the setup page is used in German
   wlan.type = CheckType::Wlan;
   c.modules.push_back(wlan);
 
@@ -123,6 +123,7 @@ void toJson(const AppConfig &c, JsonDocument &doc, bool includeSecrets) {
   night["to"] = formatTime(c.night.toMin);
   night["brightness"] = c.night.brightness;
   doc["timezone"] = c.timezone;
+  doc["language"] = c.language;
   JsonObject ha = doc["ha"].to<JsonObject>();
   ha["url"] = c.haUrl;
   if (includeSecrets) {
@@ -147,7 +148,7 @@ void toJson(const AppConfig &c, JsonDocument &doc, bool includeSecrets) {
 }
 
 bool fromJson(AppConfig &c, JsonVariantConst src, String &error) {
-  AppConfig n = c;  // erst prüfen, dann übernehmen
+  AppConfig n = c;  // validate first, then apply
   if (src["name"].is<const char *>()) {
     n.name = src["name"].as<String>();
     n.name.trim();
@@ -165,6 +166,10 @@ bool fromJson(AppConfig &c, JsonVariantConst src, String &error) {
     if (night["brightness"].is<int>()) n.night.brightness = constrain(night["brightness"].as<int>(), 0, 255);
   }
   if (src["timezone"].is<const char *>()) n.timezone = src["timezone"].as<String>();
+  if (src["language"].is<const char *>()) {
+    String l = src["language"].as<String>();
+    if (l == "auto" || l == "de" || l == "en") n.language = l;
+  }
   JsonVariantConst ha = src["ha"];
   if (!ha.isNull()) {
     if (ha["url"].is<const char *>()) {
@@ -181,7 +186,7 @@ bool fromJson(AppConfig &c, JsonVariantConst src, String &error) {
   JsonArrayConst mods = src["modules"].as<JsonArrayConst>();
   if (!mods.isNull()) {
     if (mods.size() > 60) {
-      error = "Zu viele Module (maximal 60)";
+      error = "Too many modules (max. 60)";
       return false;
     }
     std::vector<ModuleConfig> list;
@@ -199,7 +204,7 @@ bool fromJson(AppConfig &c, JsonVariantConst src, String &error) {
       m.warnStates = o["warnStates"] | "";
       list.push_back(m);
     }
-    // Abhängigkeiten auf existierende Module prüfen, Selbstbezug entfernen
+    // dependencies must point to existing modules, never to the module itself
     for (auto &m : list) {
       bool found = false;
       for (const auto &o : list) found |= (o.id == m.dependsOn && o.id != m.id);
@@ -226,7 +231,7 @@ bool save() {
 void begin() {
   if (!mutex) mutex = xSemaphoreCreateRecursiveMutex();
   if (!LittleFS.begin(true)) {
-    Serial.println("[config] LittleFS konnte nicht eingebunden werden");
+    Serial.println("[config] could not mount LittleFS");
   }
   bool ok = false;
   if (LittleFS.exists(PATH)) {
@@ -240,7 +245,7 @@ void begin() {
       cfg.modules.clear();
       ok = fromJson(cfg, doc.as<JsonVariantConst>(), error);
     } else {
-      Serial.printf("[config] Fehler in config.json: %s\n", err.c_str());
+      Serial.printf("[config] error in config.json: %s\n", err.c_str());
     }
   }
   if (!ok) {

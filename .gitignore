@@ -1,8 +1,9 @@
 # PlatformIO
 firmware/.pio/
 firmware/src/web_assets.h
-# vom Build erzeugte Installer-Dateien (baut die GitHub Action)
-installer/firmware/
-# Editor / System
+# build output (made by the GitHub Action)
+firmware/dist/
+_site/
+# editor / system
 .vscode/
 .DS_Store

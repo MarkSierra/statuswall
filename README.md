@@ -1,68 +1,84 @@
 # StatusWall
 
-Eine kleine, modulare Statusanzeige für die Wand oder den Schreibtisch. Auf einen Blick sieht man, ob **WLAN, Internet, Home Assistant, Kameras, NAS & Co.** funktionieren – eine LED pro Dienst, mit gedrucktem Label daneben.
+*Deutsch: [README.de.md](README.de.md)*
 
-![StatusWall mit Kopf und vier Modulen](docs/bilder/aufbau.png)
+A small, modular status display for your wall or desk. At a glance you see whether **WiFi, internet, Home Assistant, cameras, NAS & co.** are working – one LED per service, with a printed label next to it.
 
-- **Grün** – läuft
-- **Gelb** – eingeschränkt (langsam, oder z. B. eine von vier Kameras weg)
-- **Rot, blinkend** – ausgefallen
-- **Grau** – Folgefehler: Das Modul hängt von einem ausgefallenen Modul ab. So leuchtet immer nur die **Ursache** rot.
+![StatusWall with head and four modules](docs/images/assembly.png)
 
-Gedacht auch für Verwandte: Am Telefon reicht die Frage „Welche Lampe ist rot?“.
+- **Green** – running
+- **Yellow** – limited (slow, or e.g. one of four cameras down)
+- **Red, blinking** – down
+- **Grey** – follow-up error: the module depends on a failed module. So only the **cause** lights up red.
 
-> **Stand:** Version 0.1, noch nicht als Ganzes nachgebaut. Firmware und Weboberfläche kompilieren und sind getestet (die Weboberfläche gegen eine simulierte StatusWall), die 3D-Teile sind konstruiert, aber noch nicht gedruckt. Maße der gekauften Teile bitte vor dem Druck nachmessen, siehe [Drucken](docs/drucken.md).
+Made for relatives too: on the phone, "Which light is red?" is all you need to ask.
 
-## So funktioniert es
+> **Status:** version 0.1, not yet built as a whole. Firmware and web interface compile and are tested (the web interface against a simulated StatusWall), the 3D parts are designed but not printed yet. Please measure your purchased parts before printing, see [Printing](docs/en/printing.md).
+
+## Try it
+
+The project website (GitHub Pages, see [Setup](docs/en/setup.md)) has:
+
+- **Demo** – the real web interface with a virtual StatusWall; click modules to simulate outages. No hardware needed.
+- **Label generator** – type names, choose black or white, download the 3D print file. Runs in the browser.
+- **Installer** – install the firmware on the ESP32-C3 with one click from Chrome or Edge.
+
+## How it works
 
 ```
  ┌───────────────┐
- │ KOPF  ESP32   │◄── USB-C (5 V)
+ │ HEAD  ESP32   │◄── USB-C (5 V)
  ├───────────────┤   ▲
- │ ● WLAN        │   │ Magnet-Pogo-Stecker zwischen den Modulen:
- ├───────────────┤   │ 5 V, Daten, GND laufen automatisch durch
+ │ ● WiFi        │   │ magnetic pogo connectors between the modules:
+ ├───────────────┤   │ 5 V, data and GND pass through automatically
  │ ● Internet    │   │
  ├───────────────┤   │
- │ ● Kameras     │   ▼
+ │ ● Cameras     │   ▼
  └───────────────┘
-   ║ Wandschiene (oder Standfuß): trägt die Module, jedes einzeln aufgeklickt
+   ║ rail inside the back of the modules: carries every module individually
 ```
 
-- **Kopf:** ESP32-C3 Super Mini. Prüft selbst per Ping, Webseite, Port oder über Home Assistant – funktioniert also auch, wenn Home Assistant ausfällt.
-- **Module:** zwei Druckteile (Gehäuse + Label-Einschub, der gleichzeitig Diffusor ist), darin ein Stück LED-Streifen (WS2812B) und zwei magnetische Pogo-Stecker.
-- **Schiene:** gedruckt in Stücken mit 1–5 Plätzen, mit Montageklebeband oder Schrauben an der Wand. Module werden vorne aufgeklickt und lassen sich einzeln abziehen – auch aus der Mitte.
-- **Standfuß:** dieselbe Schiene steckt alternativ in einem Fuß für den Schreibtisch.
-- **Weboberfläche:** `http://statuswall.local` – Module anlegen, Prüfart wählen, Reihenfolge, Abhängigkeiten, Helligkeit, Nachtmodus, Firmware-Update.
+- **Head:** ESP32-C3 Super Mini. It checks by itself – ping, website, port or via Home Assistant – so it also works when Home Assistant is down.
+- **Modules:** two printed parts (housing + label insert, which is also the diffuser), with a piece of LED strip (WS2812B) and two magnetic pogo connectors inside.
+- **Rail:** printed in segments of 1–5 slots, attached with mounting tape or screws. It sits in a channel in the back of the modules, so everything is flat on the wall (22 mm). Modules click on from the front and can be pulled off individually – also from the middle.
+- **Desk foot:** the same rail also fits into a foot for the desk.
+- **Colours:** black housing with black/white labels, or white housing with white/black labels for white walls.
+- **Web interface** (German/English): `http://statuswall.local` – add modules, choose the check type, order, dependencies, brightness, night mode, labels, firmware update.
 
-## Nachbauen in vier Schritten
+## Build it in four steps
 
-1. **[Einkaufen](docs/einkaufsliste.md)** – ESP32-C3, LED-Streifen, Pogo-Stecker, Kleinkram. Rund 25 € plus ca. 2–3 € pro Modul.
-2. **[Drucken](docs/drucken.md)** – zuerst das Testteil, dann Kopf, Module, Schiene, Labels (mit Filamentwechsel per Pause).
-3. **[Bauen](docs/bauanleitung.md)** – pro Modul 6 Drähte löten, einsetzen, zusammenklicken.
-4. **[Einrichten](docs/einrichtung.md)** – Firmware im Browser installieren, WLAN wählen, Module anlegen.
+1. **[Shopping list](docs/en/shopping-list.md)** – ESP32-C3, LED strip, pogo connectors, small parts. Around €25 plus about €2–3 per module.
+2. **[Printing](docs/en/printing.md)** – test piece first, then head, modules, rail, labels (colour change via a pause).
+3. **[Assembly](docs/en/assembly.md)** – solder 6 wires per module, fit them in, click everything together.
+4. **[Setup](docs/en/setup.md)** – install the firmware from the browser, choose WiFi, add modules.
 
-## Ordner
+## Folders
 
-| Ordner | Inhalt |
+| Folder | Contents |
 |---|---|
-| `hardware/` | OpenSCAD-Quellen (`statuswall.scad`, `labels.scad`), fertige STL-Dateien in `stl/` und `labels/` |
-| `firmware/` | Firmware für den ESP32-C3 (PlatformIO, Arduino), Weboberfläche in `web/` |
-| `installer/` | Seite zum Installieren der Firmware aus dem Browser (wird per GitHub Pages veröffentlicht) |
-| `docs/` | Anleitungen |
+| `hardware/` | OpenSCAD sources (`statuswall.scad`, `labels.scad`) and ready-made STL files in `stl/` |
+| `firmware/` | firmware for the ESP32-C3 (PlatformIO, Arduino); web interface and label generator in `web/` |
+| `website/` | project website with installer and demo (published via GitHub Pages) |
+| `docs/` | guides in English (`en/`) and German (`de/`) |
 
-## Selbst bauen / weiterentwickeln
+## Developing
 
 ```bash
-# Firmware bauen und flashen (PlatformIO)
+# build and flash the firmware (PlatformIO)
 cd firmware
 pio run -t upload
 ```
 
 ```bash
-# Alle STL-Dateien und Labels neu erzeugen (OpenSCAD)
+# render all STL files again (OpenSCAD)
 hardware/render_all.sh
 ```
 
-## Lizenz
+```bash
+# build the website with demo and label generator into _site/
+python firmware/tools/build_site.py
+```
 
-MIT, siehe [LICENSE](LICENSE).
+## License
+
+MIT, see [LICENSE](LICENSE). Third-party files used by the label generator (opentype.js, earcut, Inter font) are listed with their licenses in `firmware/web/vendor/LICENSES.txt`.

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StatusWall einrichten</title>
+<title>StatusWall setup</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f5f2;color:#1d1d1f}
@@ -22,60 +22,84 @@ button:disabled{opacity:.6}
 .hint{font-size:13px;color:#5f5f65;font-weight:400}
 .msg{padding:12px 14px;border-radius:9px;font-size:14px;line-height:1.5}
 .ok{background:#e8f6ec;color:#14532d}.err{background:#fdecec;color:#7f1d1d}
+.lang{display:flex;gap:4px;margin-bottom:14px}.lang button{min-height:32px;padding:0 10px;background:#fff;color:#1d1d1f;border:1px solid #cfcbc4;font-weight:500}.lang button.on{background:#17181a;color:#fff;border-color:#17181a}
 :focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 </style>
 </head>
 <body>
 <main>
-  <h1>StatusWall einrichten</h1>
-  <p>Wähle dein WLAN aus. Danach verbindet sich die StatusWall und ist im Heimnetz über den Browser erreichbar.</p>
+  <div class="lang"><button type="button" data-lang="de">Deutsch</button><button type="button" data-lang="en">English</button></div>
+  <h1 data-t="title">Set up StatusWall</h1>
+  <p data-t="intro">Choose your WiFi. The StatusWall then connects and can be reached from the browser in your home network.</p>
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <strong>WLAN-Netze</strong>
-      <button class="ghost" id="scan" type="button" style="min-height:36px;padding:0 12px">Neu suchen</button>
+      <strong data-t="networks">WiFi networks</strong>
+      <button class="ghost" id="scan" type="button" style="min-height:36px;padding:0 12px" data-t="rescan">Search again</button>
     </div>
-    <div class="list" id="nets"><span class="hint">Suche läuft …</span></div>
-    <label>WLAN-Name (SSID)<input id="ssid" autocomplete="off" autocapitalize="none"></label>
-    <label>WLAN-Passwort<input id="pass" type="password" autocomplete="off"></label>
-    <label>Name dieser StatusWall <span class="hint">z. B. „StatusWall Oma“ – daraus wird die Adresse im Browser</span><input id="name" value="StatusWall"></label>
-    <button id="save" type="button">Verbinden</button>
+    <div class="list" id="nets"></div>
+    <label><span data-t="ssid">WiFi name (SSID)</span><input id="ssid" autocomplete="off" autocapitalize="none"></label>
+    <label><span data-t="pass">WiFi password</span><input id="pass" type="password" autocomplete="off"></label>
+    <label><span data-t="name">Name of this StatusWall</span> <span class="hint" data-t="nameHint">e.g. "StatusWall Grandma" – this becomes the address in the browser</span><input id="name" value="StatusWall"></label>
+    <button id="save" type="button" data-t="connect">Connect</button>
     <div id="msg"></div>
   </div>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-function slug(n){return (n||'statuswall').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'statuswall';}
-async function scan(){
-  $('nets').innerHTML='<span class="hint">Suche läuft …</span>';
-  try{
+const T = {
+  en: { title: 'Set up StatusWall', intro: 'Choose your WiFi. The StatusWall then connects and can be reached from the browser in your home network.',
+    networks: 'WiFi networks', rescan: 'Search again', ssid: 'WiFi name (SSID)', pass: 'WiFi password', name: 'Name of this StatusWall',
+    nameHint: 'e.g. "StatusWall Grandma" – this becomes the address in the browser', connect: 'Connect', searching: 'Searching…',
+    none: 'No networks found.', failed: 'Search failed. Type the name below.', pick: 'Please choose a WiFi network or type its name.',
+    q: ['very good', 'good', 'fair', 'weak'], open: 'open',
+    done: (ssid, url) => 'Saved. The StatusWall restarts and connects to "' + ssid + '".<br>Connect your phone or computer to your normal WiFi again and open <b>' + url + '</b>' },
+  de: { title: 'StatusWall einrichten', intro: 'Wähle dein WLAN aus. Danach verbindet sich die StatusWall und ist im Heimnetz über den Browser erreichbar.',
+    networks: 'WLAN-Netze', rescan: 'Neu suchen', ssid: 'WLAN-Name (SSID)', pass: 'WLAN-Passwort', name: 'Name dieser StatusWall',
+    nameHint: 'z. B. „StatusWall Oma“ – daraus wird die Adresse im Browser', connect: 'Verbinden', searching: 'Suche läuft …',
+    none: 'Keine Netze gefunden.', failed: 'Suche fehlgeschlagen. Namen unten eintippen.', pick: 'Bitte ein WLAN auswählen oder eintippen.',
+    q: ['sehr gut', 'gut', 'mäßig', 'schwach'], open: 'offen',
+    done: (ssid, url) => 'Gespeichert. Die StatusWall startet neu und verbindet sich mit „' + ssid + '“.<br>Verbinde dein Handy oder deinen PC wieder mit deinem WLAN und öffne dann <b>' + url + '</b>' },
+};
+let lang = (navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en';
+const esc = (s) => s.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+function texts() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { const v = T[lang][el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+}
+function slug(n) { return (n || 'statuswall').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'statuswall'; }
+async function scan() {
+  $('nets').innerHTML = '<span class="hint"></span>'; $('nets').firstChild.textContent = T[lang].searching;
+  try {
     const r = await fetch('/api/scan'); const d = await r.json();
-    const list = d.networks.sort((a,b)=>b.rssi-a.rssi);
-    $('nets').innerHTML='';
-    if(!list.length){$('nets').innerHTML='<span class="hint">Keine Netze gefunden.</span>';return;}
-    for(const n of list){
-      const b=document.createElement('button'); b.type='button'; b.className='net';
-      const bars = n.rssi>-60?'sehr gut':n.rssi>-70?'gut':n.rssi>-80?'mäßig':'schwach';
-      b.innerHTML='<span></span><span class="hint"></span>';
-      b.children[0].textContent=n.ssid; b.children[1].textContent=bars+(n.open?' · offen':'');
-      b.onclick=()=>{document.querySelectorAll('.net').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('ssid').value=n.ssid;$('pass').focus();};
+    const list = d.networks.sort((a, b) => b.rssi - a.rssi);
+    $('nets').innerHTML = '';
+    if (!list.length) { $('nets').innerHTML = '<span class="hint"></span>'; $('nets').firstChild.textContent = T[lang].none; return; }
+    for (const n of list) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'net';
+      const q = T[lang].q[n.rssi > -60 ? 0 : n.rssi > -70 ? 1 : n.rssi > -80 ? 2 : 3];
+      b.innerHTML = '<span></span><span class="hint"></span>';
+      b.children[0].textContent = n.ssid; b.children[1].textContent = q + (n.open ? ' · ' + T[lang].open : '');
+      b.onclick = () => { document.querySelectorAll('.net').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); $('ssid').value = n.ssid; $('pass').focus(); };
       $('nets').appendChild(b);
     }
-  }catch(e){$('nets').innerHTML='<span class="hint">Suche fehlgeschlagen. Namen unten eintippen.</span>';}
+  } catch (e) { $('nets').innerHTML = '<span class="hint"></span>'; $('nets').firstChild.textContent = T[lang].failed; }
 }
-$('scan').onclick=scan;
-$('save').onclick=async()=>{
-  const ssid=$('ssid').value.trim(); if(!ssid){$('msg').className='msg err';$('msg').textContent='Bitte ein WLAN auswählen oder eintippen.';return;}
-  $('save').disabled=true;
-  try{
-    const r=await fetch('/api/wifi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ssid,password:$('pass').value,name:$('name').value})});
-    const d=await r.json(); if(!r.ok) throw new Error(d.error||'Fehler');
-    $('msg').className='msg ok';
-    $('msg').innerHTML='Gespeichert. Die StatusWall startet neu und verbindet sich mit „<b></b>“.<br>Verbinde dein Handy oder deinen PC wieder mit deinem WLAN und öffne dann <b></b>';
-    $('msg').querySelectorAll('b')[0].textContent=ssid;
-    $('msg').querySelectorAll('b')[1].textContent='http://'+(d.hostname||slug($('name').value))+'.local';
-  }catch(e){$('msg').className='msg err';$('msg').textContent=e.message;$('save').disabled=false;}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.lang; texts(); });
+$('scan').onclick = scan;
+$('save').onclick = async () => {
+  const ssid = $('ssid').value.trim();
+  if (!ssid) { $('msg').className = 'msg err'; $('msg').textContent = T[lang].pick; return; }
+  $('save').disabled = true;
+  try {
+    const r = await fetch('/api/wifi', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ssid, password: $('pass').value, name: $('name').value, language: lang})});
+    const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Error');
+    $('msg').className = 'msg ok';
+    $('msg').innerHTML = T[lang].done(esc(ssid), 'http://' + esc(d.hostname || slug($('name').value)) + '.local');
+  } catch (e) { $('msg').className = 'msg err'; $('msg').textContent = e.message; $('save').disabled = false; }
 };
-scan();
+texts(); scan();
 </script>
 </body>
 </html>
