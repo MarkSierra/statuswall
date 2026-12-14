@@ -39,6 +39,10 @@ strip_l = 16.7;
 clearance = 0.25;
 // Extra room behind the label (label too tight -> increase; covers a sagging bridge behind the label)
 label_depth_play = 0.25;
+// Room for wire + solder under the ends of the LED piece (the pads are on the LED side)
+wire_room = 1.2;
+// Width of the wire slots at the top and bottom of the LED pocket
+wire_slot = 8;
 // Grip of the rail peg in the module (larger = tighter)
 peg_grip = 0.15;
 // Wall thickness of the light chamber (white housings: 2.4 or more, see docs)
@@ -112,16 +116,24 @@ module label_profile(len, extra=0) {
 }
 
 // cut-out and collar for a pogo connector in the floor (top=false) or ceiling (top=true)
+// Cross-section of the pogo opening (X/Y): the connector's rectangle plus a 45° roof towards the
+// back. Printed front down, the roof builds up without a bridge (a flat top here left loose strands
+// in the opening). The roof narrows at once, so the connector cannot slip into it.
+module pogo_profile(grow = 0) {
+    w = pogo_w + 2*clearance; d = pogo_d + 2*clearance;
+    x0 = pogo_x - w/2; y0 = pogo_y - d/2;
+    offset(delta = grow)
+        polygon([[x0, y0], [x0 + w, y0], [x0 + w, y0 + d], [pogo_x, y0 + d + w/2], [x0, y0 + d]]);
+}
 module pogo_hole(z0) {
-    translate([pogo_x - pogo_w/2 - clearance, pogo_y - pogo_d/2 - clearance, z0 - e])
-        cube([pogo_w + 2*clearance, pogo_d + 2*clearance, wall + 2*e]);
+    translate([0, 0, z0 - e]) linear_extrude(wall + 2*e) pogo_profile();
 }
 module pogo_collar(z0, top) {
     k = 1.2; hk = 4;
-    translate([pogo_x - pogo_w/2 - clearance - k, pogo_y - pogo_d/2 - clearance - k, top ? z0 - hk : z0])
+    translate([0, 0, top ? z0 - hk : z0])
         difference() {
-            cube([pogo_w + 2*clearance + 2*k, pogo_d + 2*clearance + 2*k, hk + wall]);
-            translate([k, k, -e]) cube([pogo_w + 2*clearance, pogo_d + 2*clearance, hk + wall + 2*e]);
+            linear_extrude(hk + wall) pogo_profile(k);
+            translate([0, 0, -e]) linear_extrude(hk + wall + 2*e) pogo_profile();
         }
 }
 
@@ -192,8 +204,21 @@ module status_module() {
         // LED stop with the opening for the LED (bridged over the chamber)
         bridged_hole(win_x, H/2, led_o, led_o, cham_i, y_in + cham_l, 1.2);
         // pocket for the strip piece, inserted from the back
-        translate([win_x - strip_w/2 - clearance, y_in + cham_l + 1.2, H/2 - strip_l/2 - clearance])
+        pk = y_in + cham_l + 1.2;                       // floor of the pocket (front face of the strip)
+        translate([win_x - strip_w/2 - clearance, pk, H/2 - strip_l/2 - clearance])
             cube([strip_w + 2*clearance, 3 + e, strip_l + 2*clearance]);
+        // The solder pads sit on the LED side at both ends of the piece. Under each end a recess
+        // for the soldered wires, and a slot through the end wall so the wires run out flat
+        // towards the pogo connectors (no sharp bend at the solder joint).
+        for (s = [-1, 1]) {
+            z_in  = H/2 + s*(cham_i/2 + 0.6);                // keep 0.6 mm wall to the light chamber
+            z_out = H/2 + s*(strip_l/2 + clearance);
+            translate([win_x - strip_w/2 - clearance, pk - wire_room, min(z_in, z_out)])
+                cube([strip_w + 2*clearance, wire_room + e, abs(z_out - z_in)]);
+            z_blk = H/2 + s*(max(cham_i, strip_l + 2*clearance)/2 + chamber_wall + 0.5);   // just past the block
+            translate([win_x - wire_slot/2, pk - wire_room, min(z_out, z_blk)])
+                cube([wire_slot, 3 + wire_room + e, abs(z_blk - z_out)]);
+        }
     }
 }
 

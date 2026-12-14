@@ -66,7 +66,7 @@ The pairs only snap together magnetically in one orientation. So that every modu
 ## 3. Wire a module
 
 1. Cut six wires of about 4–5 cm, strip and tin both ends. Colours e.g.: red = 5V, yellow = data, black = GND.
-2. Solder to the LED piece: three wires at the top (input, DIN side), three at the bottom (output, DO side).
+2. Solder to the LED piece: three wires at the top (input, DIN side), three at the bottom (output, DO side). The pads are on the LED side. Solder the wires **lying flat and pointing away from the piece** (outwards along its length), not straight up – they later run through the slots of the pocket.
 3. Solder the top three wires to the **socket** and the bottom three to the **plug** – order as in the diagram above (5V left, data middle, GND right, dot on the left).
 
 ## 4. Fit into the housing
@@ -79,7 +79,7 @@ The pairs only snap together magnetically in one orientation. So that every modu
 
 1. Push the **socket** into the cut-out at the top from the inside, the **plug** into the one at the bottom. The contact faces should be flush with the top and bottom of the housing.
 2. **Test:** hold two modules (or module and head) on top of each other – they must attract, not repel. Only then fix the connectors in their collars with a drop of superglue or hot glue.
-3. Slide the LED piece **from the back** into the small pocket behind the LED window, LED facing forward into the opening. Secure it with a strip of tape or a blob of hot glue.
+3. Slide the LED piece **from the back** into the small pocket behind the LED window, LED facing forward into the opening. The solder joints sit in the recesses at both ends of the pocket, the wires run through the slots at the top and bottom to the socket and plug. Secure it with a strip of tape or a blob of hot glue.
 4. Route the wires so they don't reach into the channel for the rail (centre of the back) and don't stick out at the back – the back sits flat on the wall.
 
 ## 5. Wire the head

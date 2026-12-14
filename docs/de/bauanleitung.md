@@ -66,7 +66,7 @@ Die Paare halten nur in einer Richtung magnetisch zusammen. Damit später jedes 
 ## 3. Modul verdrahten
 
 1. Sechs Drähte von ca. 4–5 cm abschneiden, an beiden Enden abisolieren und verzinnen. Farben z. B.: rot = 5V, gelb = Daten, schwarz = GND.
-2. An das LED-Stück löten: oben (Eingang, DIN-Seite) drei Drähte, unten (Ausgang, DO-Seite) drei Drähte.
+2. An das LED-Stück löten: oben (Eingang, DIN-Seite) drei Drähte, unten (Ausgang, DO-Seite) drei Drähte. Die Lötflächen liegen auf der LED-Seite. Die Drähte **flach aufliegend und vom Stück weg** (in Längsrichtung nach außen) anlöten, nicht senkrecht nach oben – sie laufen später durch die Schlitze der Tasche.
 3. Die oberen drei Drähte an die **Buchse** löten, die unteren drei an den **Stecker** – Reihenfolge laut Schema oben (links 5V, Mitte Daten, rechts GND, Punkt links).
 
 ## 4. Ins Gehäuse einsetzen
@@ -79,7 +79,7 @@ Die Paare halten nur in einer Richtung magnetisch zusammen. Damit später jedes 
 
 1. **Buchse** von innen in den Ausschnitt oben stecken, **Stecker** unten. Die Stirnflächen sollen bündig mit der Gehäuse-Ober- bzw. -Unterseite sein.
 2. **Probe:** Zwei Module (oder Modul und Kopf) übereinanderhalten – sie müssen sich anziehen, nicht abstoßen. Erst dann die Stecker mit einem Tropfen Sekunden- oder Heißkleber im Kragen fixieren.
-3. LED-Stück **von hinten** in die kleine Tasche hinter dem LED-Fenster schieben, die LED zeigt nach vorne in die Öffnung. Mit einem Streifen Klebeband oder einem Klecks Heißkleber sichern.
+3. LED-Stück **von hinten** in die kleine Tasche hinter dem LED-Fenster schieben, die LED zeigt nach vorne in die Öffnung. Die Lötstellen liegen dabei in den Vertiefungen an beiden Enden der Tasche, die Drähte laufen durch die Schlitze oben und unten zu Buchse und Stecker. Mit einem Streifen Klebeband oder einem Klecks Heißkleber sichern.
 4. Drähte so legen, dass sie nicht in den Kanal für die Schiene (Mitte der Rückseite) ragen und nicht hinten herausstehen – die Rückseite liegt flach an der Wand.
 
 ## 5. Kopf verdrahten
