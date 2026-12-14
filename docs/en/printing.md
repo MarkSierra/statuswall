@@ -12,7 +12,7 @@ Magnetic pogo connectors come in slightly different sizes. Before printing every
 2. If it differs from **12.0 × 4.6 mm**: open `hardware/statuswall.scad` in [OpenSCAD](https://openscad.org), change `pogo_w` and `pogo_d` under "Purchased parts" in the Customizer and export the STLs again (`hardware/render_all.sh`, or choose the part in the Customizer → F6 → Export).
 3. Print **`stl/test_piece.stl`** (the left part of a module), plus **`stl/rail_top_1.stl`** and one label.
 4. Check:
-   - Does the label slide in from the right and stay in place? Too tight → increase `clearance`; too loose → make the label with `hardware/labels.scad` and `grip = 0.05`.
+   - Does the label slide in from the right and stay in place? Too tight → increase `label_depth_play` in `statuswall.scad` (e.g. 0.45; more room behind the label); too loose → make the label with `hardware/labels.scad` and `grip = 0.05`.
    - Does the test piece sit on the rail and does the peg hold? Too tight/loose → decrease/increase `peg_grip`.
    - Does the pogo connector fit its cut-out?
 

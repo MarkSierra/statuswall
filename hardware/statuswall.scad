@@ -37,6 +37,8 @@ strip_l = 16.7;
 /* [Fit] */
 // Clearance for sliding and plug-in fits (increase if parts are too tight)
 clearance = 0.25;
+// Extra room behind the label (label too tight -> increase; covers a sagging bridge behind the label)
+label_depth_play = 0.25;
 // Grip of the rail peg in the module (larger = tighter)
 peg_grip = 0.15;
 // Wall thickness of the light chamber (white housings: 2.4 or more, see docs)
@@ -60,7 +62,9 @@ lab_h   = 20;                // label height at the back
 lab_hf  = lab_h - 2*lab_t;   // label height at the front (45° edges)
 chan_x  = 5;                 // left stop
 front_t = 1.2;               // front wall behind the label
-y_in    = lab_t + clearance + front_t;  // interior starts here
+// depth of the label channel, rounded up to a whole layer so the bridges behind it start on a layer boundary
+lab_d   = ceil((lab_t + clearance + label_depth_play) / layer_h - 0.01) * layer_h;
+y_in    = lab_d + front_t;   // interior starts here
 
 // LED window and light chamber
 win_x   = chan_x + 10;       // centre of the LED window (matches the circle on the label)
@@ -98,11 +102,13 @@ pocket_depth = 6.5;
 
 // trapezoid prism for the label channel: along X, cross-section in Y/Z
 module label_profile(len, extra=0) {
+    // 45° edges up to the label's back face, then straight back to the full channel depth
     hf = lab_hf + 2*extra;
     hb = lab_h  + 2*extra;
     t  = lab_t + extra;
     rotate([90,0,90]) linear_extrude(len)
-        polygon([[0, H/2-hf/2], [0, H/2+hf/2], [t, H/2+hb/2], [t, H/2-hb/2]]);
+        polygon([[0, H/2-hf/2], [0, H/2+hf/2], [t, H/2+hb/2], [lab_d, H/2+hb/2],
+                 [lab_d, H/2-hb/2], [t, H/2-hb/2]]);
 }
 
 // cut-out and collar for a pogo connector in the floor (top=false) or ceiling (top=true)
@@ -181,7 +187,7 @@ module status_module() {
         }
         translate([chan_x, -e, 0]) label_profile(W, clearance);
         // square LED window in the front wall (bridged over the label channel) and the chamber behind it
-        bridged_hole(win_x, H/2, cham_i, cham_i, lab_h + 2*clearance, lab_t + clearance, front_t);
+        bridged_hole(win_x, H/2, cham_i, cham_i, lab_h + 2*clearance, lab_d, front_t);
         translate([win_x - cham_i/2, y_in - 2*e, H/2 - cham_i/2]) cube([cham_i, cham_l + 3*e, cham_i]);
         // LED stop with the opening for the LED (bridged over the chamber)
         bridged_hole(win_x, H/2, led_o, led_o, cham_i, y_in + cham_l, 1.2);

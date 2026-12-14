@@ -12,7 +12,7 @@ Die Pogo-Stecker gibt es in leicht unterschiedlichen Größen. Bevor du alles dr
 2. Weichen die Werte von **12,0 × 4,6 mm** ab: `hardware/statuswall.scad` in [OpenSCAD](https://openscad.org) öffnen, im Customizer unter „Purchased parts“ `pogo_w` und `pogo_d` anpassen und die STLs neu erzeugen (`hardware/render_all.sh` oder im Customizer Teil wählen → F6 → Exportieren).
 3. **`stl/test_piece.stl`** drucken (der linke Teil eines Moduls), dazu **`stl/rail_top_1.stl`** und ein Label.
 4. Prüfen:
-   - Lässt sich das Label von rechts einschieben und hält es? Zu stramm → `clearance` erhöhen; zu locker → Label mit `hardware/labels.scad` und `grip = 0.05` erzeugen.
+   - Lässt sich das Label von rechts einschieben und hält es? Zu stramm → `label_depth_play` in `statuswall.scad` erhöhen (z. B. 0,45; mehr Platz hinter dem Label); zu locker → Label mit `hardware/labels.scad` und `grip = 0.05` erzeugen.
    - Sitzt das Testteil auf der Schiene und hält der Zapfen? Zu stramm/locker → `peg_grip` verringern/erhöhen.
    - Passt der Pogo-Stecker in seinen Ausschnitt?
 
