@@ -47,6 +47,9 @@ wire_slot = 8;
 peg_grip = 0.15;
 // Wall thickness of the light chamber (white housings: 2.4 or more, see docs)
 chamber_wall = 1.6;
+// 45° chamfer on the front edges (absorbs the slightly wider first layer, "elephant foot",
+// so modules sit flush on each other)
+front_chamfer = 0.6;
 // Layer height you print with (used for the two-step bridges over the LED openings)
 layer_h = 0.2;
 
@@ -154,6 +157,18 @@ module bridged_hole(cx, cz, w, h, span, y0, t) {
     translate([cx - w/2, y0 - e, cz - h/2]) cube([w, t + 2*e, h]);
 }
 
+// cuts a 45° chamfer along the four front edges of a part of width W and height h
+module front_edges(h) {
+    c = front_chamfer;
+    tri = [[-e, -e], [c + e, -e], [-e, c + e]];
+    if (c > 0) {
+        for (z = [0, h]) translate([-e, 0, z]) mirror([0, 0, z > 0 ? 1 : 0])
+            rotate([90, 0, 90]) linear_extrude(W + 2*e) polygon(tri);
+        for (x = [0, W]) translate([x, 0, -e]) mirror([x > 0 ? 1 : 0, 0, 0])
+            linear_extrude(h + 2*e) polygon(tri);
+    }
+}
+
 // shell shared by head and module: open at the back, with a channel for the rail
 // h = height, pz = height of the peg pocket centre (modules and head: one slot, pocket in the middle)
 module housing(pogo_top = true, pogo_bottom = true, h = H, pz = H/2) {
@@ -198,6 +213,7 @@ module status_module() {
             translate([win_x - cw/2, y_in - e, H/2 - ch/2]) cube([cw, cham_l + 1.2 + 3 + e, ch]);
         }
         translate([chan_x, -e, 0]) label_profile(W, clearance);
+        front_edges(H);
         // square LED window in the front wall (bridged over the label channel) and the chamber behind it
         bridged_hole(win_x, H/2, cham_i, cham_i, lab_h + 2*clearance, lab_d, front_t);
         translate([win_x - cham_i/2, y_in - 2*e, H/2 - cham_i/2]) cube([cham_i, cham_l + 3*e, cham_i]);
@@ -241,6 +257,7 @@ module head() {
                     cube([post, esp_y + slot + 1.5 - y_in + e, H - 2*wall + 2*e]);
             translate([esp_x - esp_w/2, y_in - e, wall - e]) cube([esp_w, esp_y + slot + 1.5 - y_in + e, bottom - wall + e]);
         }
+        front_edges(H);
         // slot in the posts: the board is pushed in from the top
         translate([esp_x - esp_w/2 - 0.2, esp_y, bottom]) cube([esp_w + 0.4, slot, H]);
         // opening in the ceiling; component side (with the USB socket) faces the back
@@ -259,9 +276,12 @@ module head() {
 cap_h = 20;        // height of the end cap and of rail_end
 cap_pz = 12;       // peg / pocket centre, above the dovetail socket of rail_end
 module end_cap() {
-    union() {
-        housing(pogo_top = true, pogo_bottom = false, h = cap_h, pz = cap_pz);
-        cube([W, y_in, cap_h]);       // plain front like the head
+    difference() {
+        union() {
+            housing(pogo_top = true, pogo_bottom = false, h = cap_h, pz = cap_pz);
+            cube([W, y_in, cap_h]);       // plain front like the head
+        }
+        front_edges(cap_h);
     }
 }
 

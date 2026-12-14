@@ -34,6 +34,8 @@ All parts fit on a 256 × 256 mm bed. Several modules can be printed side by sid
 
 The parts are designed so that nothing starts in mid-air in this orientation. Where an opening sits in a bridged wall (LED window, LED stop), it is split into two bridge layers so every line rests on both ends. This assumes a 0.2 mm layer height; if you print with another one, set `layer_h` in `statuswall.scad` to match.
 
+The first layer gets a little wider on the bed ("elephant foot"). So that the modules still sit flush on each other, the front edges have a small 45° chamfer (`front_chamfer`, 0.6 mm). If the label is tight, also set *Quality → Elephant foot compensation* in the slicer to 0.15–0.2 mm.
+
 ### Strings (stringing)
 
 The modules have many small, separate areas (light chamber, pogo collars, peg pocket) and the nozzle keeps jumping between them, which easily leaves fine strings. What helps, most effective first:

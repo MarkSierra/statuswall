@@ -34,6 +34,8 @@ Alle Teile passen auf ein 256 × 256 mm Druckbett. Mehrere Module lassen sich ne
 
 Die Teile sind so gebaut, dass in dieser Ausrichtung nichts in der Luft beginnt. Wo eine Öffnung in einer überbrückten Wand liegt (LED-Fenster, LED-Anschlag), ist sie in zwei Brückenschichten aufgeteilt, damit jede Bahn an beiden Enden aufliegt. Das ist auf 0,2 mm Schichthöhe ausgelegt; wer anders druckt, stellt `layer_h` in `statuswall.scad` passend ein.
 
+Die erste Schicht wird auf dem Bett etwas breiter („Elefantenfuß“). Damit die Module trotzdem bündig aufeinandersitzen, haben die vorderen Kanten eine kleine 45°-Fase (`front_chamfer`, 0,6 mm). Klemmt das Label, hilft zusätzlich im Slicer *Qualität → Elefantenfuß-Kompensation* auf 0,15–0,2 mm.
+
 ### Fäden (Stringing)
 
 Die Module haben viele kleine, getrennte Bereiche (Lichtkammer, Pogo-Rahmen, Zapfentasche), zwischen denen die Düse hin und her springt. Dabei entstehen leicht feine Fäden. Was hilft, vom Wirksamsten an:
