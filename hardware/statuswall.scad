@@ -84,6 +84,7 @@ cable_x = 1.2;
 dove_neck = 6;
 dove_head = 10;
 dove_l = 7;
+dove_x = 12.5;               // centre of the dovetail, off-centre so it keeps clear of the cable channel
 
 // peg on the rail, pocket in the module
 peg_w = 12;
@@ -225,8 +226,8 @@ module head() {
 module dovetail(z0, extra=0) {
     translate([0, -e, 0]) rotate([90,0,0]) mirror([0,0,1])
         linear_extrude(R_t + 2*e)
-            polygon([[R_w/2 - dove_neck/2 - extra, z0 - e], [R_w/2 + dove_neck/2 + extra, z0 - e],
-                     [R_w/2 + dove_head/2 + extra, z0 + dove_l + extra], [R_w/2 - dove_head/2 - extra, z0 + dove_l + extra]]);
+            polygon([[dove_x - dove_neck/2 - extra, z0 - e], [dove_x + dove_neck/2 + extra, z0 - e],
+                     [dove_x + dove_head/2 + extra, z0 + dove_l + extra], [dove_x - dove_head/2 - extra, z0 + dove_l + extra]]);
 }
 
 module peg() {
