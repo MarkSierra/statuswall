@@ -73,7 +73,9 @@ canvas{width:100%;max-width:520px;height:auto;border-radius:4px;outline:1px soli
         <div class="seg" id="variant">
           <button type="button" data-v="black"><span class="sw" style="background:#1c1d1f"></span><span data-t="vBlack">Black, white text</span></button>
           <button type="button" data-v="white"><span class="sw" style="background:#fff"></span><span data-t="vWhite">White, black text</span></button>
+          <button type="button" data-v="mono"><span class="sw" style="background:#1c1d1f;box-shadow:inset 0 0 0 4px #1c1d1f,inset 0 0 0 9px #9a9aa0"></span><span data-t="vMono">Single colour – no diffuser</span></button>
         </div>
+        <p class="hint" id="monoHint" hidden></p>
       </div>
       <label><span data-t="size">Text height</span> <span id="sizeVal" class="hint" style="font-weight:400"></span>
         <input id="size" type="range" min="5" max="10" step="0.5" value="8">
@@ -135,6 +137,15 @@ const T = {
       'Label mit der Schrift nach vorne von rechts in das Modul schieben.',
     ],
     black: 'schwarz', white: 'weiß',
+    vMono: 'Einfarbig – ohne Diffusor',
+    monoHint: 'Druck in einer Farbe, ohne Pause. Der LED-Kreis ist ein offenes Loch: Die LED leuchtet direkt, als heller Punkt statt als gleichmäßige Fläche. Wer es weicher mag, klebt ein Stück Butterbrotpapier oder weißes Klebeband dahinter. Die Schrift ist vertieft und lässt sich mit einem Lackstift ausmalen.',
+    monoSteps: [
+      'In <b>einer Farbe</b> drucken, ohne Pause.',
+      'Optional: Schrift mit einem Lackstift (z. B. weißer Posca) ausmalen, Überstand feucht abwischen. Für Lackstift eignet sich eine Schrifthöhe von 9–10 mm.',
+      'Optional: Butterbrotpapier oder weißes Klebeband hinter den LED-Kreis kleben, damit das Licht weicher wird.',
+      'Label mit der Schrift nach vorne von rechts in das Modul schieben.',
+    ],
+    monoNote: 'Schichthöhe 0,2 mm, keine Stützen, Datei nicht drehen.',
   },
   en: {
     title: 'Label generator', intro: 'Creates a 3D print file for your labels – right here in the browser, nothing is uploaded.',
@@ -151,6 +162,15 @@ const T = {
       'Slide the label into the module from the right, text facing forward.',
     ],
     black: 'black', white: 'white',
+    vMono: 'Single colour – no diffuser',
+    monoHint: 'Printed in one colour, no pause. The LED circle is an open hole: the LED shines directly, as a bright dot instead of an even area. For softer light, stick a piece of baking paper or white tape behind it. The text is recessed and can be filled with a paint marker.',
+    monoSteps: [
+      'Print in <b>one colour</b>, no pause.',
+      'Optional: fill the text with a paint marker (e.g. a white Posca) and wipe off the excess while wet. A text height of 9–10 mm works best for paint markers.',
+      'Optional: stick baking paper or white tape behind the LED circle for softer light.',
+      'Slide the label into the module from the right, text facing forward.',
+    ],
+    monoNote: 'Layer height 0.2 mm, no supports, do not rotate the file.',
   },
 };
 
@@ -290,6 +310,7 @@ function rect(h) { return [[0, -h], [L, -h], [L, h], [0, h]]; }   // CCW in x/y
 //   z = 0 (front, lies on the print bed): face with recesses for the text (and, black variant, the LED circle)
 //   z = T1: "ceilings" of these recesses = where the second filament shows through
 //   white variant: the LED circle is open from the back down to z = T1, so the light only passes the thin white front
+//   mono variant: single colour, the LED circle is a hole through the whole label (no diffuser)
 function labelMesh(text, capMm, variant) {
   const tris = [];
   const { polys, shrunk } = textContours(text, capMm);
@@ -298,9 +319,14 @@ function labelMesh(text, capMm, variant) {
 
   // front face and recess walls
   const face = regions(frontContours, rect(half(0)), 1);
+  const through = variant === 'mono' ? orient(circ, false) : null;
+  if (through) {
+    face[0].holes.push(through);
+    walls(tris, through, through, 0, D);
+  }
   face.forEach((m, k) => {
     capFace(tris, k === 0 ? orient(rect(half(0)), true) : m.outer, m.holes, 0, false);
-    for (const h of m.holes) walls(tris, h, h, 0, T1);
+    for (const h of m.holes) if (h !== through) walls(tris, h, h, 0, T1);
     if (k > 0) walls(tris, m.outer, m.outer, 0, T1);   // island (e.g. inside of an "o"), outer is CCW
   });
   // recess ceilings at z = T1, facing the bed
@@ -310,7 +336,7 @@ function labelMesh(text, capMm, variant) {
   walls(tris, orient(rect(half(0)), true), orient(rect(half(D)), true), 0, D);
 
   // back face
-  const backHoles = variant === 'white' ? [orient(circ, false)] : [];
+  const backHoles = variant === 'white' || variant === 'mono' ? [orient(circ, false)] : [];
   capFace(tris, orient(rect(half(D)), true), backHoles, D, true);
   if (variant === 'white') {
     walls(tris, orient(circ, false), orient(circ, false), T1, D);
@@ -346,9 +372,18 @@ function drawPreview(text, capMm) {
   const s = 5;  // px per mm
   c.width = Math.round(L * s); c.height = Math.round(2 * HF * s);
   const g = c.getContext('2d');
-  const bg = variant === 'black' ? '#1c1d1f' : '#f4f3ef', ink = variant === 'black' ? '#f4f4f4' : '#1c1d1f';
+  const bg = variant === 'white' ? '#f4f3ef' : '#1c1d1f';
+  const ink = variant === 'black' ? '#f4f4f4' : variant === 'white' ? '#1c1d1f' : '#d9d9dc';  // mono: painted with a marker
   g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = '#22c55e'; g.beginPath(); g.arc(CIRCLE_X * s, HF * s, CIRCLE_R * s, 0, 2*Math.PI); g.fill();
+  if (variant === 'mono') {
+    // open hole: dark ring, bare LED as a bright dot
+    g.fillStyle = '#060607'; g.beginPath(); g.arc(CIRCLE_X * s, HF * s, CIRCLE_R * s, 0, 2*Math.PI); g.fill();
+    const grd = g.createRadialGradient(CIRCLE_X * s, HF * s, 1, CIRCLE_X * s, HF * s, CIRCLE_R * s);
+    grd.addColorStop(0, '#eafff0'); grd.addColorStop(0.18, '#22c55e'); grd.addColorStop(0.45, 'rgba(34,197,94,.25)'); grd.addColorStop(1, 'rgba(34,197,94,0)');
+    g.fillStyle = grd; g.beginPath(); g.arc(CIRCLE_X * s, HF * s, CIRCLE_R * s, 0, 2*Math.PI); g.fill();
+  } else {
+    g.fillStyle = '#22c55e'; g.beginPath(); g.arc(CIRCLE_X * s, HF * s, CIRCLE_R * s, 0, 2*Math.PI); g.fill();
+  }
   const { polys } = textContours(text, capMm);
   g.fillStyle = ink; g.beginPath();
   for (const p of polys) { p.forEach(([x, y], i) => { const X = x * s, Y = (y + HF) * s; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); }
@@ -366,7 +401,11 @@ function update() {
   const cap = parseFloat($('size').value);
   $('sizeVal').textContent = cap.toFixed(1).replace('.', lang === 'de' ? ',' : '.') + ' mm';
   const [first, second] = variant === 'black' ? [t.black, t.white] : [t.white, t.black];
-  $('steps').innerHTML = t.steps(first, second).map(s => '<li>' + s + '</li>').join('');
+  const steps = variant === 'mono' ? t.monoSteps : t.steps(first, second);
+  $('steps').innerHTML = steps.map(s => '<li>' + s + '</li>').join('');
+  $('monoHint').hidden = variant !== 'mono';
+  $('monoHint').textContent = t.monoHint;
+  document.querySelector('[data-t="note"]').textContent = variant === 'mono' ? t.monoNote : t.note;
   const list = names();
   if (!font) return;
   const prev = $('prev'); prev.innerHTML = '';
@@ -414,7 +453,7 @@ async function loadFont() {
 // start values from the address, e.g. labels.html?text=Cameras&variant=white&lang=de
 const q = new URLSearchParams(location.search);
 lang = q.get('lang') || ((navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en');
-variant = q.get('variant') === 'white' ? 'white' : 'black';
+variant = ['white', 'mono'].includes(q.get('variant')) ? q.get('variant') : 'black';
 $('names').value = q.get('text') || (lang === 'de' ? 'WLAN\nInternet\nHome Assistant\nKameras' : 'WiFi\nInternet\nHome Assistant\nCameras');
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.lang; update(); });
 document.querySelectorAll('#variant button').forEach(b => b.onclick = () => { variant = b.dataset.v; update(); });

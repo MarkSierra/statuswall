@@ -8,14 +8,17 @@
 //   layers 0–0.4 mm in the first colour, pause, switch filament, finish.
 //   variant "black": start black, then white  -> white text on black
 //   variant "white": start white, then black  -> black text on white
+//   variant "mono":  one colour, no pause; the LED circle is an open hole (no diffuser),
+//                    the recessed text can be filled with a paint marker
 //
 // DE: Am einfachsten mit dem Label-Generator in der Weboberfläche. Diese Datei ist die
 //     Offline-Alternative. Anleitung: docs/de/drucken.md
 
 /* [Label] */
 label_text = "Internet";
-// black = black label with white text, white = white label with black text
-variant = "black"; // [black, white]
+// black = black label with white text, white = white label with black text,
+// mono = single colour without diffuser (LED shines through an open hole)
+variant = "black"; // [black, white, mono]
 // cap height of the text in mm (long texts are scaled down automatically)
 text_size = 8;
 // Liberation Sans is always included with OpenSCAD
@@ -69,7 +72,10 @@ difference() {
     if (variant == "black")
         // LED circle open in the first (black) layer
         translate([circle_x, 0, -e]) cylinder(d = win_d, h = first_layer + e);
-    else
+    else if (variant == "white")
         // LED circle open from the back down to the thin white front layer
         translate([circle_x, 0, first_layer]) cylinder(d = win_d, h = lab_t);
+    else
+        // mono: LED circle open through the whole label
+        translate([circle_x, 0, -e]) cylinder(d = win_d, h = lab_t + 2*e);
 }

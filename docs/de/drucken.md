@@ -35,6 +35,7 @@ Gehäuse und Labels gibt es in zwei Farbvarianten – passend zur Wand:
 
 - **Schwarz:** schwarzes Gehäuse, Label schwarz mit weißer Schrift.
 - **Weiß:** weißes Gehäuse, Label weiß mit schwarzer Schrift. Gut für weiße Wände.
+- **Einfarbig – ohne Diffusor:** Label in einer Farbe, ohne Pause. Der LED-Kreis ist ein offenes Loch, die LED leuchtet direkt als heller Punkt statt als gleichmäßige Fläche. Die vertiefte Schrift lässt sich mit einem Lackstift ausmalen (siehe unten). Praktisch für Testdrucke oder wenn man nur eine Farbe hat.
 
 Bei weißen Gehäusen scheint die LED etwas durch den Kunststoff. Dagegen hilft: in `statuswall.scad` `chamber_wall = 2.4` setzen und die Lichtkammer innen mit einem schwarzen Edding anmalen (oder mit einem Stück schwarzem Klebeband auskleiden).
 
@@ -82,5 +83,12 @@ Das Label ist gleichzeitig der Diffusor für die LED. Es wird mit der Schrift na
 **Tipp:** Im Slicer einen **Skirt mit mehreren Schichten** einstellen (OrcaSlicer: „Skirt-Höhe“ z. B. 4 Schichten). Dann druckt der Drucker nach der Pause zuerst den Skirt und spült dabei die letzten Reste der alten Farbe heraus, bevor er an die Labels geht.
 
 Falls die Pause nicht greift: Der Centauri Carbon nutzt Klipper, dann als eigenen G-Code an dieser Schicht `PAUSE` eintragen.
+
+### Einfarbig – ohne Diffusor
+
+Im Label-Generator „Einfarbig – ohne Diffusor“ wählen (bzw. `variant = "mono"` in `labels.scad`) und ganz normal in einer Farbe drucken, ohne Pause.
+
+- **Schrift ausmalen:** mit einem Lackstift, z. B. weißer Posca oder Edding 750. Überstand abwischen, solange die Farbe feucht ist (Tuch mit etwas Spiritus/Isopropanol). Eine Schrifthöhe von 9–10 mm lässt sich leichter ausmalen als 8 mm.
+- **Weicheres Licht:** ein Stück Butterbrotpapier oder weißes Klebeband hinter den LED-Kreis kleben. Ohne das sieht man die LED als hellen Punkt.
 
 Die Schrift sitzt dadurch 0,4 mm vertieft. Bei der weißen Variante ist hinter dem LED-Kreis nur die dünne weiße Schicht – dort leuchtet die LED durch.
