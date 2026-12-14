@@ -14,19 +14,17 @@ The fixed rule for all modules and the head:
 
 > **Seen from the front: 5V left, data in the middle, GND right** – at the top and at the bottom.
 
-```
-                Socket (top of the module, dot on the left)
-              [ 5V    Data    GND ]
-                 │      │      │
-              ┌──┴──────┴──────┴──┐
-              │ 5V     DIN    GND │   LED piece, arrow points down
-              │         ( LED )   │   (data flows from top to bottom)
-              │ 5V     DO     GND │
-              └──┬──────┬──────┬──┘
-                 │      │      │
-              [ 5V    Data    GND ]
-                Plug (bottom of the module, dot on the left)
-```
+![Wiring of a module](../images/build/module-wiring.svg)
+
+1. **Socket** at the top of the module (dot on the left)
+2. **Plug** at the bottom of the module (dot on the left)
+3. **LED piece**, the arrow on the strip points down (data flows from top to bottom)
+
+Red = 5V, yellow = data, black = GND. Every grey dot is a solder joint.
+
+![Chain: head and modules](../images/build/chain.svg)
+
+Data runs from the ESP32 in the head down through all modules; 5V and GND run along.
 
 The order of the pads on the strip can differ between manufacturers (e.g. GND on the left) – always follow the printing on the strip, not the position.
 
@@ -44,6 +42,12 @@ The first centimetres of the strip and a piece of wire are good for practising.
 
 ## 1. Cut the LED pieces
 
+![Cutting the LED strip](../images/build/strip-cut.svg)
+
+1. Cut here: right through the middle of the copper pads
+2. One piece = one LED = one module
+3. Arrow on the strip: data direction from DIN to DO
+
 Between the LEDs the strip has copper pads with a cut mark. Cut with scissors **right through the middle of the copper pads**. Each piece then has one LED and three pads at each end (5V, DIN/DO, GND). The small **arrow** on the strip shows the data direction: from DIN to DO.
 
 The adhesive backing can stay on.
@@ -52,9 +56,12 @@ The adhesive backing can stay on.
 
 The pairs only snap together magnetically in one orientation. So that every module fits every other one later:
 
+![Marking the pogo connectors](../images/build/pogo-marking.svg)
+
+
 1. Snap a pair together (it snaps into the right position).
 2. Mark the same side on both parts with a marker, e.g. a dot on the **left** side (= 5V).
-3. Mark all pairs the same way. When mounting, the dot always points **to the left** when you look at the module from the front.
+3. Mark all pairs the same way. When mounting, the dot always points **to the left** when you look at the module from the front (picture, no. 2: socket at the top, plug at the bottom, the eye = view from the front).
 
 ## 3. Wire a module
 
@@ -64,7 +71,11 @@ The pairs only snap together magnetically in one orientation. So that every modu
 
 ## 4. Fit into the housing
 
-![Module from the back](../images/module_back.png)
+![Module from the back: what goes where](../images/build/assembly-module-back.png)
+
+1. Socket from above into the top cut-out
+2. Plug from below into the bottom cut-out
+3. LED piece from the back into the pocket behind the LED window
 
 1. Push the **socket** into the cut-out at the top from the inside, the **plug** into the one at the bottom. The contact faces should be flush with the top and bottom of the housing.
 2. **Test:** hold two modules (or module and head) on top of each other – they must attract, not repel. Only then fix the connectors in their collars with a drop of superglue or hot glue.
@@ -76,6 +87,10 @@ The pairs only snap together magnetically in one orientation. So that every modu
 ![Head from the back](../images/head_back.png)
 
 The ESP32-C3 Super Mini is connected to the **plug** at the bottom of the head with three wires:
+
+![Wiring the head](../images/build/head-wiring.svg)
+
+The ESP is shown from the component side, USB-C at the top. The pin names are printed on the board – when in doubt, follow them. (1) is the plug at the bottom of the head, dot on the left.
 
 | ESP32-C3 pin | Plug |
 |---|---|
@@ -100,11 +115,24 @@ If everything from one module downwards stays dark: check the solder joints of t
 
 ## 7. Insert the label
 
+![Inserting the label](../images/build/assembly-module-front.png)
+
+4. Slide the label into the channel from the right
+5. LED window – the circle on the label sits right in front of it
+
 Slide the label (see [Printing](printing.md#4-labels)) **from the right** into the channel at the front, text facing forward, LED circle on the left. It sticks out 1 mm on the right – pull it there to change it; the module can stay on the wall.
 
 ## 8. Mount
 
 ### On the wall
+
+![Mounting on the wall, side view](../images/build/assembly-mount.png)
+
+Side view, the wall is on the right:
+1. Rail on the wall (later hidden in the channel of the modules)
+2. Peg of the rail, one per slot
+3. Press the module onto the peg from the front until it clicks
+4. Add another rail segment from below
 
 ![Back: the rail sits in the channel of the modules](../images/back_side.png)
 
@@ -114,6 +142,12 @@ Slide the label (see [Printing](printing.md#4-labels)) **from the right** into t
 4. Press the **modules** on below it. The magnetic connectors connect by themselves. In the end everything sits flat on the wall (22 mm).
 
 ### On the desk
+
+![Desk foot, side view](../images/build/assembly-foot.png)
+
+1. Put the rail with head and modules onto the tab of the foot
+2. Pocket for weights under the foot (front)
+3. Cable channel: the USB cable comes out at the back
 
 1. Put a few nuts or coins into the pocket under the foot (against tipping), secure them with tape if needed.
 2. Put the lowest rail segment onto the tab of the foot.
