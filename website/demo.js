@@ -133,7 +133,8 @@
   css.textContent = `
   .demo-banner{background:#17181a;color:#fff;padding:10px 16px;font-size:14px;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
   .demo-banner a{color:#9cc0ff}
-  #demoWall .vw{background:#e6e3de;border-radius:12px;padding:18px;display:flex;flex-direction:column;align-items:center}
+  :root{--wall:#e6e3de} html[data-theme=dark]{--wall:#26272b}
+  #demoWall .vw{background:var(--wall);border-radius:12px;padding:18px;display:flex;flex-direction:column;align-items:center}
   #demoWall .vh{width:100%;max-width:300px;height:36px;background:#17181a;border-radius:10px 10px 2px 2px;display:flex;align-items:center;justify-content:center;font:600 10px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#9a9ca3}
   #demoWall .vm{width:100%;max-width:300px;height:46px;margin-top:2px;background:#17181a;border:0;border-radius:2px;display:flex;align-items:center;gap:14px;padding:0 14px;cursor:pointer;font:inherit}
   #demoWall .vm:hover{background:#222326}

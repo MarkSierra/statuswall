@@ -5,35 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StatusWall</title>
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<script>
+// theme: "auto" follows the system, otherwise "light" / "dark" (stored per browser)
+(function () {
+  const pref = localStorage.getItem('theme') || 'auto';
+  const dark = pref === 'dark' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+})();
+</script>
 <style>
+:root{color-scheme:light;--soft-bg:#f6f5f2;--surface:#fff;--text:#1d1d1f;--text2:#3c3c41;--muted:#5f5f65;--border:#e2dfd9;--line:#d6d2cb;--hover:#f1efeb;--accent:#2563eb;--accent-hover:#1d4ed8;--strong:#17181a;--strong-text:#fff;--code:#f1efeb;--link:#1d4ed8;--warn-text:#a16207}
+html[data-theme=dark]{color-scheme:dark;--soft-bg:#111214;--surface:#1b1c1f;--text:#ececee;--text2:#c9cace;--muted:#9a9ca3;--border:#2c2e33;--line:#3a3c42;--hover:#24262a;--accent:#4c8dff;--accent-hover:#3b7bf0;--strong:#ececee;--strong-text:#17181a;--code:#26282c;--link:#7aa7ff;--warn-text:#fbbf24}
+
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f5f2;color:#1d1d1f;line-height:1.55}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--soft-bg);color:var(--text);line-height:1.55}
 main{max-width:900px;margin:0 auto;padding:32px 20px 60px}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 h1{font-size:36px;margin:0 0 6px}
 h2{font-size:20px;margin:0 0 8px}
-p{margin:0 0 12px;color:#3c3c41}
+p{margin:0 0 12px;color:var(--text2)}
 .lead{font-size:18px;max-width:620px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:26px}
-.card{background:#fff;border:1px solid #e2dfd9;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
 .card p{flex-grow:1}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:10px;background:#2563eb;color:#fff;font-weight:600;text-decoration:none;border:0;font:inherit;font-weight:600;cursor:pointer}
-.btn:hover{background:#1d4ed8}
-.btn.dark{background:#17181a}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none;border:0;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--accent-hover)}
+.btn.dark{background:var(--strong);color:var(--strong-text)}
 .lang{display:flex;gap:4px}
-.lang button{border:1px solid #d6d2cb;background:#fff;border-radius:7px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
-.lang button.on{background:#17181a;color:#fff;border-color:#17181a}
+.lang button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:7px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.lang button.on{background:var(--strong);color:var(--strong-text);border-color:var(--strong)}
 .legend{display:flex;flex-wrap:wrap;gap:16px;margin:18px 0 0;font-size:15px}
 .legend>span{display:flex;align-items:center;gap:8px}
 esp-web-install-button:not(:defined) [slot=unsupported],esp-web-install-button:not(:defined) [slot=not-allowed]{display:none}
 .legend i{width:12px;height:12px;border-radius:50%;display:block}
 ol{padding-left:22px;margin:0}
 li{margin-bottom:6px}
-code{background:#f1efeb;padding:2px 6px;border-radius:5px;font-size:14px}
-.note{font-size:14px;color:#5f5f65}
+code{background:var(--code);padding:2px 6px;border-radius:5px;font-size:14px}
+.note{font-size:14px;color:var(--muted)}
 section.steps{margin-top:30px}
-esp-web-install-button button[slot=activate]{min-height:46px;padding:0 20px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:inherit;font-weight:600;cursor:pointer}
-a{color:#1d4ed8}
+esp-web-install-button button[slot=activate]{min-height:46px;padding:0 20px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+a{color:var(--link)}
 [data-l]{display:none}
 html[lang=en] [data-l=en], html[lang=de] [data-l=de]{display:revert}
 </style>
@@ -46,7 +57,7 @@ html[lang=en] [data-l=en], html[lang=de] [data-l=de]{display:revert}
       <p class="lead" data-l="en">A small, modular status display for your wall or desk: one LED per service – WiFi, internet, Home Assistant, cameras, NAS – with a printed label next to it.</p>
       <p class="lead" data-l="de">Eine kleine, modulare Statusanzeige für Wand oder Schreibtisch: eine LED pro Dienst – WLAN, Internet, Home Assistant, Kameras, NAS – mit gedrucktem Label daneben.</p>
     </div>
-    <div class="lang"><button type="button" data-set="de">Deutsch</button><button type="button" data-set="en">English</button></div>
+    <div class="lang"><button type="button" data-set="de">Deutsch</button><button type="button" data-set="en">English</button><button type="button" id="themeBtn" class="theme"></button></div>
   </header>
 
   <div class="legend">
@@ -103,7 +114,25 @@ html[lang=en] [data-l=en], html[lang=de] [data-l=de]{display:revert}
   </section>
 </main>
 <script>
-const set = (l) => { document.documentElement.lang = l; document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.set === l)); };
+// light / dark mode: auto -> light -> dark, stored in this browser
+const THEME_TXT = { de: { auto: 'Design: automatisch', light: 'Design: hell', dark: 'Design: dunkel' }, en: { auto: 'Theme: auto', light: 'Theme: light', dark: 'Theme: dark' } };
+function themePref() { return localStorage.getItem('theme') || 'auto'; }
+function applyTheme() {
+  const pref = themePref();
+  const dark = pref === 'dark' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const b = document.getElementById('themeBtn');
+  const l = (document.documentElement.lang || 'en').startsWith('de') ? 'de' : 'en';
+  if (b) b.textContent = (dark ? '☾ ' : '☀ ') + THEME_TXT[l][pref];
+}
+document.getElementById('themeBtn').onclick = () => {
+  const order = ['auto', 'light', 'dark'];
+  localStorage.setItem('theme', order[(order.indexOf(themePref()) + 1) % 3]);
+  applyTheme();
+};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
+const set = (l) => { document.documentElement.lang = l; applyTheme(); document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.set === l)); };
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => set(b.dataset.set));
 set((navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en');
 fetch('firmware/manifest.json').then(r => r.json()).then(m => { document.getElementById('ver').textContent = 'Firmware ' + m.version; }).catch(() => {});
