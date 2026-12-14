@@ -4,46 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StatusWall – Labels</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlN0YXR1c1dhbGwiPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjMTExMjE0Ii8+CiAgPHJlY3QgeD0iMTAiIHk9IjYiIHdpZHRoPSI0NCIgaGVpZ2h0PSIxMCIgcng9IjMuNSIgZmlsbD0iIzNhM2M0MiIvPgogIDxyZWN0IHg9IjEwIiB5PSIxOCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjMmMyZTMzIi8+CiAgPGNpcmNsZSBjeD0iMTguNSIgY3k9IjI0IiByPSI0LjIiIGZpbGw9IiMyMmM1NWUiLz4KICA8cmVjdCB4PSIyNiIgeT0iMjIuNiIgd2lkdGg9IjIyIiBoZWlnaHQ9IjMuNCIgcng9IjEuNCIgZmlsbD0iIzZiNmU3NSIvPgogIDxyZWN0IHg9IjEwIiB5PSIzMiIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjMmMyZTMzIi8+CiAgPGNpcmNsZSBjeD0iMTguNSIgY3k9IjM4IiByPSI0LjIiIGZpbGw9IiMyMmM1NWUiLz4KICA8cmVjdCB4PSIyNiIgeT0iMzYuNiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuNCIgcng9IjEuNCIgZmlsbD0iIzZiNmU3NSIvPgogIDxyZWN0IHg9IjEwIiB5PSI0NiIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjMmMyZTMzIi8+CiAgPGNpcmNsZSBjeD0iMTguNSIgY3k9IjUyIiByPSI0LjIiIGZpbGw9IiNmNWE1MjQiLz4KICA8cmVjdCB4PSIyNiIgeT0iNTAuNiIgd2lkdGg9IjIyIiBoZWlnaHQ9IjMuNCIgcng9IjEuNCIgZmlsbD0iIzZiNmU3NSIvPgo8L3N2Zz4K">
+
+<script>
+// theme: "auto" follows the system, otherwise "light" / "dark" (stored per browser)
+(function () {
+  const pref = localStorage.getItem('theme') || 'auto';
+  const dark = pref === 'dark' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+})();
+</script>
 <style>
+:root{color-scheme:light;--logo-bar:#17181a;--logo-line:#4b4d53;--soft-bg:#f6f5f2;--surface:#fff;--text:#1d1d1f;--text2:#3c3c41;--muted:#5f5f65;--border:#e2dfd9;--line:#d6d2cb;--hover:#f1efeb;--accent:#2563eb;--accent-hover:#1d4ed8;--strong:#17181a;--strong-text:#fff;--code:#f1efeb;--link:#1d4ed8;--warn-text:#a16207}
+html[data-theme=dark]{color-scheme:dark;--logo-bar:#f1f0ec;--logo-line:#a9a7a1;--soft-bg:#111214;--surface:#1b1c1f;--text:#ececee;--text2:#c9cace;--muted:#9a9ca3;--border:#2c2e33;--line:#3a3c42;--hover:#24262a;--accent:#4c8dff;--accent-hover:#3b7bf0;--strong:#ececee;--strong-text:#17181a;--code:#26282c;--link:#7aa7ff;--warn-text:#fbbf24}
+
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f5f2;color:#1d1d1f;font-size:15px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--soft-bg);color:var(--text);font-size:15px}
 main{max-width:980px;margin:0 auto;padding:24px 18px 50px;display:flex;flex-direction:column;gap:18px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 h1{font-size:24px;margin:0}
 h2{font-size:17px;margin:0}
-.card{background:#fff;border:1px solid #e2dfd9;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .cols{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
 .cols>.card{flex:1 1 380px}
-label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#3c3c41}
-textarea,input,select{border:1px solid #d6d2cb;border-radius:8px;padding:9px 11px;font:inherit;font-weight:400;color:#1d1d1f;background:#fff}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--text2)}
+textarea,input,select{border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-weight:400;color:var(--text);background:var(--surface)}
 textarea{min-height:150px;resize:vertical}
-input[type=range]{padding:0;accent-color:#2563eb}
+input[type=range]{padding:0;accent-color:var(--accent)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #d6d2cb;background:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#1d1d1f;display:flex;align-items:center;gap:8px}
-.seg button.on{border-color:#17181a;box-shadow:inset 0 0 0 1px #17181a}
+.seg button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--text);display:flex;align-items:center;gap:8px}
+.seg button.on{border-color:var(--strong);box-shadow:inset 0 0 0 1px var(--strong)}
 .sw{width:18px;height:18px;border-radius:4px;border:1px solid #9a9aa0}
-.btn{min-height:44px;padding:0 18px;border-radius:9px;border:0;background:#2563eb;color:#fff;font:inherit;font-weight:600;cursor:pointer}
-.btn:hover{background:#1d4ed8}
+.btn{min-height:44px;padding:0 18px;border-radius:9px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--accent-hover)}
 .btn:disabled{opacity:.5}
-.hint{font-size:13px;color:#5f5f65;line-height:1.5;margin:0}
+.hint{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
 .steps{margin:0;padding-left:20px;line-height:1.6;font-size:14px}
 .prev{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto;padding:4px}
-canvas{width:100%;max-width:520px;height:auto;border-radius:4px}
+canvas{width:100%;max-width:520px;height:auto;border-radius:4px;outline:1px solid var(--border)}
 .lang{display:flex;gap:4px}
-.lang button{border:1px solid #d6d2cb;background:#fff;border-radius:7px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
-.lang button.on{background:#17181a;color:#fff;border-color:#17181a}
-.warn{color:#a16207}
-:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.lang button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:7px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.lang button.on{background:var(--strong);color:var(--strong-text);border-color:var(--strong)}
+.warn{color:var(--warn-text)}
+.lg-b{fill:var(--logo-bar)}.lg-l{fill:var(--logo-line)}.lg-t{fill:var(--text)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div>
+    <div style="display:flex;gap:14px;align-items:center">
+      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="46" height="46">  <rect x="10" y="6" width="44" height="10" rx="3.5" class="lg-b"/>  <rect x="10" y="18" width="44" height="12" rx="2.5" class="lg-b"/>  <circle cx="18.5" cy="24" r="4.6" fill="#22c55e" opacity=".28"/>  <circle cx="18.5" cy="24" r="3.3" fill="#22c55e"/>  <rect x="26" y="22.6" width="22" height="2.8" rx="1.4" class="lg-l"/>  <rect x="10" y="32" width="44" height="12" rx="2.5" class="lg-b"/>  <circle cx="18.5" cy="38" r="4.6" fill="#22c55e" opacity=".28"/>  <circle cx="18.5" cy="38" r="3.3" fill="#22c55e"/>  <rect x="26" y="36.6" width="17" height="2.8" rx="1.4" class="lg-l"/>  <rect x="10" y="46" width="44" height="12" rx="2.5" class="lg-b"/>  <circle cx="18.5" cy="52" r="4.6" fill="#f5a524" opacity=".28"/>  <circle cx="18.5" cy="52" r="3.3" fill="#f5a524"/>  <rect x="26" y="50.6" width="22" height="2.8" rx="1.4" class="lg-l"/></svg>
+      <div>
       <h1 data-t="title">Label generator</h1>
       <p class="hint" data-t="intro">Creates a 3D print file for your labels – right here in the browser, nothing is uploaded.</p>
     </div>
-    <div class="lang"><button type="button" data-lang="de">Deutsch</button><button type="button" data-lang="en">English</button></div>
+    </div>
+    <div class="lang"><button type="button" data-lang="de">Deutsch</button><button type="button" data-lang="en">English</button><button type="button" id="themeBtn" class="theme"></button></div>
   </header>
 
   <div class="cols">
@@ -52,11 +69,13 @@ canvas{width:100%;max-width:520px;height:auto;border-radius:4px}
         <textarea id="names" spellcheck="false"></textarea>
       </label>
       <div style="display:flex;flex-direction:column;gap:6px">
-        <span style="font-size:13px;font-weight:600;color:#3c3c41" data-t="variant">Color</span>
+        <span style="font-size:13px;font-weight:600;color:var(--text2)" data-t="variant">Color</span>
         <div class="seg" id="variant">
           <button type="button" data-v="black"><span class="sw" style="background:#1c1d1f"></span><span data-t="vBlack">Black, white text</span></button>
           <button type="button" data-v="white"><span class="sw" style="background:#fff"></span><span data-t="vWhite">White, black text</span></button>
+          <button type="button" data-v="mono"><span class="sw" style="background:#1c1d1f;box-shadow:inset 0 0 0 4px #1c1d1f,inset 0 0 0 9px #9a9aa0"></span><span data-t="vMono">Single colour – no diffuser</span></button>
         </div>
+        <p class="hint" id="monoHint" hidden></p>
       </div>
       <label><span data-t="size">Text height</span> <span id="sizeVal" class="hint" style="font-weight:400"></span>
         <input id="size" type="range" min="5" max="10" step="0.5" value="8">
@@ -81,6 +100,24 @@ canvas{width:100%;max-width:520px;height:auto;border-radius:4px}
 <script src="vendor/opentype.min.js"></script>
 <script src="vendor/earcut.min.js"></script>
 <script>
+// light / dark mode: auto -> light -> dark, stored in this browser
+const THEME_TXT = { de: { auto: 'Design: automatisch', light: 'Design: hell', dark: 'Design: dunkel' }, en: { auto: 'Theme: auto', light: 'Theme: light', dark: 'Theme: dark' } };
+function themePref() { return localStorage.getItem('theme') || 'auto'; }
+function applyTheme() {
+  const pref = themePref();
+  const dark = pref === 'dark' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const b = document.getElementById('themeBtn');
+  const l = (document.documentElement.lang || 'en').startsWith('de') ? 'de' : 'en';
+  if (b) b.textContent = (dark ? '☾ ' : '☀ ') + THEME_TXT[l][pref];
+}
+document.getElementById('themeBtn').onclick = () => {
+  const order = ['auto', 'light', 'dark'];
+  localStorage.setItem('theme', order[(order.indexOf(themePref()) + 1) % 3]);
+  applyTheme();
+};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
 // Font: embedded as base64 when this page is built into the firmware / website, otherwise loaded from vendor/
 const FONT_B64 = "@FONT_B64@";
 
@@ -100,6 +137,15 @@ const T = {
       'Label mit der Schrift nach vorne von rechts in das Modul schieben.',
     ],
     black: 'schwarz', white: 'weiß',
+    vMono: 'Einfarbig – ohne Diffusor',
+    monoHint: 'Druck in einer Farbe, ohne Pause. Der LED-Kreis ist ein offenes Loch: Die LED leuchtet direkt, als heller Punkt statt als gleichmäßige Fläche. Wer es weicher mag, klebt ein Stück Butterbrotpapier oder weißes Klebeband dahinter. Die Schrift ist vertieft und lässt sich mit einem Lackstift ausmalen.',
+    monoSteps: [
+      'In <b>einer Farbe</b> drucken, ohne Pause.',
+      'Optional: Schrift mit einem Lackstift (z. B. weißer Posca) ausmalen, Überstand feucht abwischen. Für Lackstift eignet sich eine Schrifthöhe von 9–10 mm.',
+      'Optional: Butterbrotpapier oder weißes Klebeband hinter den LED-Kreis kleben, damit das Licht weicher wird.',
+      'Label mit der Schrift nach vorne von rechts in das Modul schieben.',
+    ],
+    monoNote: 'Schichthöhe 0,2 mm, keine Stützen, Datei nicht drehen.',
   },
   en: {
     title: 'Label generator', intro: 'Creates a 3D print file for your labels – right here in the browser, nothing is uploaded.',
@@ -116,6 +162,15 @@ const T = {
       'Slide the label into the module from the right, text facing forward.',
     ],
     black: 'black', white: 'white',
+    vMono: 'Single colour – no diffuser',
+    monoHint: 'Printed in one colour, no pause. The LED circle is an open hole: the LED shines directly, as a bright dot instead of an even area. For softer light, stick a piece of baking paper or white tape behind it. The text is recessed and can be filled with a paint marker.',
+    monoSteps: [
+      'Print in <b>one colour</b>, no pause.',
+      'Optional: fill the text with a paint marker (e.g. a white Posca) and wipe off the excess while wet. A text height of 9–10 mm works best for paint markers.',
+      'Optional: stick baking paper or white tape behind the LED circle for softer light.',
+      'Slide the label into the module from the right, text facing forward.',
+    ],
+    monoNote: 'Layer height 0.2 mm, no supports, do not rotate the file.',
   },
 };
 
@@ -255,6 +310,7 @@ function rect(h) { return [[0, -h], [L, -h], [L, h], [0, h]]; }   // CCW in x/y
 //   z = 0 (front, lies on the print bed): face with recesses for the text (and, black variant, the LED circle)
 //   z = T1: "ceilings" of these recesses = where the second filament shows through
 //   white variant: the LED circle is open from the back down to z = T1, so the light only passes the thin white front
+//   mono variant: single colour, the LED circle is a hole through the whole label (no diffuser)
 function labelMesh(text, capMm, variant) {
   const tris = [];
   const { polys, shrunk } = textContours(text, capMm);
@@ -263,9 +319,14 @@ function labelMesh(text, capMm, variant) {
 
   // front face and recess walls
   const face = regions(frontContours, rect(half(0)), 1);
+  const through = variant === 'mono' ? orient(circ, false) : null;
+  if (through) {
+    face[0].holes.push(through);
+    walls(tris, through, through, 0, D);
+  }
   face.forEach((m, k) => {
     capFace(tris, k === 0 ? orient(rect(half(0)), true) : m.outer, m.holes, 0, false);
-    for (const h of m.holes) walls(tris, h, h, 0, T1);
+    for (const h of m.holes) if (h !== through) walls(tris, h, h, 0, T1);
     if (k > 0) walls(tris, m.outer, m.outer, 0, T1);   // island (e.g. inside of an "o"), outer is CCW
   });
   // recess ceilings at z = T1, facing the bed
@@ -275,7 +336,7 @@ function labelMesh(text, capMm, variant) {
   walls(tris, orient(rect(half(0)), true), orient(rect(half(D)), true), 0, D);
 
   // back face
-  const backHoles = variant === 'white' ? [orient(circ, false)] : [];
+  const backHoles = variant === 'white' || variant === 'mono' ? [orient(circ, false)] : [];
   capFace(tris, orient(rect(half(D)), true), backHoles, D, true);
   if (variant === 'white') {
     walls(tris, orient(circ, false), orient(circ, false), T1, D);
@@ -311,9 +372,18 @@ function drawPreview(text, capMm) {
   const s = 5;  // px per mm
   c.width = Math.round(L * s); c.height = Math.round(2 * HF * s);
   const g = c.getContext('2d');
-  const bg = variant === 'black' ? '#1c1d1f' : '#f4f3ef', ink = variant === 'black' ? '#f4f4f4' : '#1c1d1f';
+  const bg = variant === 'white' ? '#f4f3ef' : '#1c1d1f';
+  const ink = variant === 'black' ? '#f4f4f4' : variant === 'white' ? '#1c1d1f' : '#d9d9dc';  // mono: painted with a marker
   g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = '#22c55e'; g.beginPath(); g.arc(CIRCLE_X * s, HF * s, CIRCLE_R * s, 0, 2*Math.PI); g.fill();
+  if (variant === 'mono') {
+    // open hole: dark ring, bare LED as a bright dot
+    g.fillStyle = '#060607'; g.beginPath(); g.arc(CIRCLE_X * s, HF * s, CIRCLE_R * s, 0, 2*Math.PI); g.fill();
+    const grd = g.createRadialGradient(CIRCLE_X * s, HF * s, 1, CIRCLE_X * s, HF * s, CIRCLE_R * s);
+    grd.addColorStop(0, '#eafff0'); grd.addColorStop(0.18, '#22c55e'); grd.addColorStop(0.45, 'rgba(34,197,94,.25)'); grd.addColorStop(1, 'rgba(34,197,94,0)');
+    g.fillStyle = grd; g.beginPath(); g.arc(CIRCLE_X * s, HF * s, CIRCLE_R * s, 0, 2*Math.PI); g.fill();
+  } else {
+    g.fillStyle = '#22c55e'; g.beginPath(); g.arc(CIRCLE_X * s, HF * s, CIRCLE_R * s, 0, 2*Math.PI); g.fill();
+  }
   const { polys } = textContours(text, capMm);
   g.fillStyle = ink; g.beginPath();
   for (const p of polys) { p.forEach(([x, y], i) => { const X = x * s, Y = (y + HF) * s; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); }
@@ -324,13 +394,18 @@ function drawPreview(text, capMm) {
 function update() {
   const t = T[lang];
   document.documentElement.lang = lang;
+  applyTheme();
   document.querySelectorAll('[data-t]').forEach(el => { const v = t[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
   document.querySelectorAll('#variant button').forEach(b => b.classList.toggle('on', b.dataset.v === variant));
   const cap = parseFloat($('size').value);
   $('sizeVal').textContent = cap.toFixed(1).replace('.', lang === 'de' ? ',' : '.') + ' mm';
   const [first, second] = variant === 'black' ? [t.black, t.white] : [t.white, t.black];
-  $('steps').innerHTML = t.steps(first, second).map(s => '<li>' + s + '</li>').join('');
+  const steps = variant === 'mono' ? t.monoSteps : t.steps(first, second);
+  $('steps').innerHTML = steps.map(s => '<li>' + s + '</li>').join('');
+  $('monoHint').hidden = variant !== 'mono';
+  $('monoHint').textContent = t.monoHint;
+  document.querySelector('[data-t="note"]').textContent = variant === 'mono' ? t.monoNote : t.note;
   const list = names();
   if (!font) return;
   const prev = $('prev'); prev.innerHTML = '';
@@ -378,7 +453,7 @@ async function loadFont() {
 // start values from the address, e.g. labels.html?text=Cameras&variant=white&lang=de
 const q = new URLSearchParams(location.search);
 lang = q.get('lang') || ((navigator.language || '').toLowerCase().startsWith('de') ? 'de' : 'en');
-variant = q.get('variant') === 'white' ? 'white' : 'black';
+variant = ['white', 'mono'].includes(q.get('variant')) ? q.get('variant') : 'black';
 $('names').value = q.get('text') || (lang === 'de' ? 'WLAN\nInternet\nHome Assistant\nKameras' : 'WiFi\nInternet\nHome Assistant\nCameras');
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.lang; update(); });
 document.querySelectorAll('#variant button').forEach(b => b.onclick = () => { variant = b.dataset.v; update(); });

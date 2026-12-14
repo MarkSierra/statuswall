@@ -35,6 +35,7 @@ Housings and labels come in two colour variants – to match your wall:
 
 - **Black:** black housing, black label with white text.
 - **White:** white housing, white label with black text. Good for white walls.
+- **Single colour – no diffuser:** label in one colour, no pause. The LED circle is an open hole, so the LED shines directly as a bright dot instead of an even area. The recessed text can be filled with a paint marker (see below). Handy for test prints or if you only have one colour.
 
 With white housings the LED shines a little through the plastic. To prevent that: set `chamber_wall = 2.4` in `statuswall.scad` and colour the inside of the light chamber with a black marker (or line it with a piece of black tape).
 
@@ -82,5 +83,12 @@ The label is also the diffuser for the LED. It is printed text face down:
 **Tip:** set a **skirt with several layers** in the slicer (OrcaSlicer: "skirt height", e.g. 4 layers). After the pause the printer prints the skirt first and purges the last remains of the old colour before it continues on the labels.
 
 If the pause does not work: the Centauri Carbon runs Klipper, so add `PAUSE` as custom G-code at that layer.
+
+### Single colour – no diffuser
+
+Choose "Single colour – no diffuser" in the label generator (or `variant = "mono"` in `labels.scad`) and print normally in one colour, no pause.
+
+- **Fill the text:** with a paint marker, e.g. a white Posca or Edding 750. Wipe off the excess while it is wet (cloth with a little alcohol). A text height of 9–10 mm is easier to fill than 8 mm.
+- **Softer light:** stick a piece of baking paper or white tape behind the LED circle. Without it you see the LED as a bright dot.
 
 The text ends up 0.4 mm recessed. In the white variant only the thin white layer sits behind the LED circle – that is where the LED shines through.

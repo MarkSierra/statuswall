@@ -1,4 +1,9 @@
-# StatusWall
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo/statuswall-logo-dark.svg">
+    <img src="docs/images/logo/statuswall-logo.svg" alt="StatusWall" height="64">
+  </picture>
+</h1>
 
 *English: [README.md](README.md)*
 

@@ -14,19 +14,17 @@ Die feste Regel für alle Module und den Kopf:
 
 > **Von vorne gesehen: links 5V, Mitte Daten, rechts GND** – oben wie unten.
 
-```
-                Buchse (oben im Modul, Punkt links)
-              [ 5V    Daten   GND ]
-                 │      │      │
-              ┌──┴──────┴──────┴──┐
-              │ 5V     DIN    GND │   LED-Stück, Pfeil zeigt nach unten
-              │         ( LED )   │   (Daten fließen von oben nach unten)
-              │ 5V     DO     GND │
-              └──┬──────┬──────┬──┘
-                 │      │      │
-              [ 5V    Daten   GND ]
-                Stecker (unten im Modul, Punkt links)
-```
+![Schaltplan eines Moduls](../images/build/module-wiring.svg)
+
+1. **Buchse** oben im Modul (Punkt links)
+2. **Stecker** unten im Modul (Punkt links)
+3. **LED-Stück**, der Pfeil auf dem Streifen zeigt nach unten (Daten fließen von oben nach unten)
+
+Rot = 5V, Gelb = Daten, Schwarz = GND. Jeder graue Punkt ist eine Lötstelle.
+
+![Kette: Kopf und Module](../images/build/chain.svg)
+
+Die Daten laufen vom ESP32 im Kopf durch alle Module nach unten, 5V und GND laufen mit.
 
 Die Reihenfolge der Lötflächen auf dem Streifen kann je nach Hersteller anders sein (z. B. GND links) – immer nach der Beschriftung auf dem Streifen gehen, nicht nach der Lage.
 
@@ -44,6 +42,12 @@ Zum Üben eignen sich die ersten Zentimeter des Streifens und ein Stück Draht.
 
 ## 1. LED-Stücke abschneiden
 
+![LED-Streifen schneiden](../images/build/strip-cut.svg)
+
+1. Hier schneiden: genau mittig durch die Kupferflächen
+2. Ein Stück = eine LED = ein Modul
+3. Pfeil auf dem Streifen: Datenrichtung von DIN nach DO
+
 Der Streifen hat zwischen den LEDs Kupferflächen mit Schnittmarke. Mit einer Schere **genau mittig durch die Kupferflächen** schneiden. Jedes Stück hat dann eine LED und an jedem Ende drei Lötflächen (5V, DIN/DO, GND). Der kleine **Pfeil** auf dem Streifen zeigt die Datenrichtung: von DIN nach DO.
 
 Die Klebefolie auf der Rückseite kann dranbleiben.
@@ -52,9 +56,12 @@ Die Klebefolie auf der Rückseite kann dranbleiben.
 
 Die Paare halten nur in einer Richtung magnetisch zusammen. Damit später jedes Modul an jedes andere passt:
 
+![Pogo-Stecker markieren](../images/build/pogo-marking.svg)
+
+
 1. Ein Paar zusammenstecken (es schnappt in der richtigen Lage zu).
 2. Mit Edding auf beiden Teilen dieselbe Seite markieren, z. B. einen Punkt auf der **linken** Seite (= 5V).
-3. Alle Paare gleich markieren. Beim Einbau zeigt der Punkt immer **nach links**, wenn man von vorne auf das Modul schaut.
+3. Alle Paare gleich markieren. Beim Einbau zeigt der Punkt immer **nach links**, wenn man von vorne auf das Modul schaut (Bild, Nr. 2: oben die Buchse, unten der Stecker, das Auge = Blick von vorne).
 
 ## 3. Modul verdrahten
 
@@ -64,7 +71,11 @@ Die Paare halten nur in einer Richtung magnetisch zusammen. Damit später jedes 
 
 ## 4. Ins Gehäuse einsetzen
 
-![Modul von hinten](../images/module_back.png)
+![Modul von hinten: was wohin kommt](../images/build/assembly-module-back.png)
+
+1. Buchse von oben in den oberen Ausschnitt
+2. Stecker von unten in den unteren Ausschnitt
+3. LED-Stück von hinten in die Tasche hinter dem LED-Fenster
 
 1. **Buchse** von innen in den Ausschnitt oben stecken, **Stecker** unten. Die Stirnflächen sollen bündig mit der Gehäuse-Ober- bzw. -Unterseite sein.
 2. **Probe:** Zwei Module (oder Modul und Kopf) übereinanderhalten – sie müssen sich anziehen, nicht abstoßen. Erst dann die Stecker mit einem Tropfen Sekunden- oder Heißkleber im Kragen fixieren.
@@ -76,6 +87,10 @@ Die Paare halten nur in einer Richtung magnetisch zusammen. Damit später jedes 
 ![Kopf von hinten](../images/head_back.png)
 
 Der ESP32-C3 Super Mini wird über drei Drähte mit dem **Stecker** unten im Kopf verbunden:
+
+![Kopf verdrahten](../images/build/head-wiring.svg)
+
+Der ESP ist von der Bauteilseite gezeigt, USB-C oben. Die Beschriftung der Pins steht auf der Platine – im Zweifel danach gehen. (1) ist der Stecker unten im Kopf, Punkt links.
 
 | ESP32-C3 Pin | Stecker |
 |---|---|
@@ -100,11 +115,24 @@ Leuchtet ab einem Modul nichts mehr: Lötstellen von dessen **Daten**-Draht und 
 
 ## 7. Label einschieben
 
+![Label einschieben](../images/build/assembly-module-front.png)
+
+4. Label von rechts in den Kanal schieben
+5. LED-Fenster – der Kreis auf dem Label sitzt genau davor
+
 Label (siehe [Drucken](drucken.md#4-labels)) **von rechts** in den Kanal vorne schieben, Schrift zeigt nach vorne, LED-Kreis links. Es steht rechts 1 mm über, daran zieht man es zum Wechseln wieder heraus – das Modul kann dabei an der Wand bleiben.
 
 ## 8. Montieren
 
 ### An der Wand
+
+![Montage an der Wand, Seitenansicht](../images/build/assembly-mount.png)
+
+Seitenansicht, die Wand ist rechts:
+1. Schiene an der Wand (liegt später unsichtbar im Kanal der Module)
+2. Zapfen der Schiene, einer pro Platz
+3. Modul von vorne auf den Zapfen drücken, bis es klickt
+4. Weiteres Schienenstück von unten ansetzen
 
 ![Rückseite: die Schiene liegt im Kanal der Module](../images/back_side.png)
 
@@ -114,6 +142,12 @@ Label (siehe [Drucken](drucken.md#4-labels)) **von rechts** in den Kanal vorne s
 4. **Module** darunter aufdrücken. Die Magnet-Stecker verbinden sich dabei von selbst. Am Ende liegt alles flach an der Wand (22 mm).
 
 ### Auf dem Schreibtisch
+
+![Standfuß, Seitenansicht](../images/build/assembly-foot.png)
+
+1. Schiene mit Kopf und Modulen auf den Zapfen des Fußes stecken
+2. Fach für Gewichte unter dem Fuß (vorne)
+3. Kabelkanal: das USB-Kabel kommt hinten heraus
 
 1. Einige Muttern oder Münzen in das Fach unten im Fuß legen (gegen Kippen), ggf. mit Klebeband sichern.
 2. Unterstes Schienenstück auf den Zapfen des Fußes stecken.
