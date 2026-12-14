@@ -64,6 +64,7 @@ Bei weißen Gehäusen scheint die LED etwas durch den Kunststoff. Dagegen hilft:
 | `module.stl` | 1 pro Modul |
 | `rail_top_N.stl` | 1 – das oberste Schienenstück (ohne Zapfen oben), N = Anzahl Plätze |
 | `rail_N.stl` | weitere Schienenstücke darunter, N = 1–5 Plätze |
+| `rail_end.stl` + `end_cap.stl` | je 1 – Abschluss ganz unten (deckt die Federstifte des untersten Moduls ab) |
 | `foot.stl` | nur für den Schreibtisch |
 | `test_piece.stl` | Passungstest, siehe oben |
 

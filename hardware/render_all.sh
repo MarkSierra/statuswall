@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p stl
-for p in module head foot test_piece; do
+for p in module head end_cap rail_end foot test_piece; do
   echo "STL: $p"
   openscad -q -D "part=\"$p\"" -o "stl/$p.stl" statuswall.scad
 done

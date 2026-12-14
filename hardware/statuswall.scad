@@ -12,7 +12,7 @@
 
 /* [Part] */
 // Which part to generate
-part = "module"; // [module, head, rail, rail_top, foot, test_piece]
+part = "module"; // [module, head, end_cap, rail, rail_top, rail_end, foot, test_piece]
 // Number of slots of a rail segment (1–5)
 slots = 5; // [1:1:5]
 // Text on the front of the head
@@ -138,10 +138,10 @@ module pogo_collar(z0, top) {
 }
 
 // solid block between the front wall and a pogo collar, so the collar does not start in mid-air
-module pogo_collar_base(top) {
+module pogo_collar_base(top, h = H) {
     k = 1.2; hk = 4;
     y1 = pogo_y - pogo_d/2 - clearance - k;
-    translate([pogo_x - pogo_w/2 - clearance - k, y_in - e, top ? H - wall - hk : 0])
+    translate([pogo_x - pogo_w/2 - clearance - k, y_in - e, top ? h - wall - hk : 0])
         cube([pogo_w + 2*clearance + 2*k, y1 - y_in + 2*e, hk + wall]);
 }
 
@@ -155,32 +155,32 @@ module bridged_hole(cx, cz, w, h, span, y0, t) {
 }
 
 // shell shared by head and module: open at the back, with a channel for the rail
-module housing(pogo_top = true) {
+// h = height, pz = height of the peg pocket centre (modules and head: one slot, pocket in the middle)
+module housing(pogo_top = true, pogo_bottom = true, h = H, pz = H/2) {
     cx0 = W/2 - ch_w/2;              // channel
     floor_y = D - ch_d;              // face the rail rests on
     difference() {
         union() {
             difference() {
-                cube([W, D, H]);
-                translate([wall, y_in, wall]) cube([W - 2*wall, D, H - 2*wall]);
+                cube([W, D, h]);
+                translate([wall, y_in, wall]) cube([W - 2*wall, D, h - 2*wall]);
             }
             // channel: two side walls and a floor plate
-            translate([cx0 - wall, floor_y - wall, 0]) cube([ch_w + 2*wall, wall, H]);
-            for (x = [cx0 - wall, cx0 + ch_w]) translate([x, floor_y - wall, 0]) cube([wall, ch_d + wall, H]);
+            translate([cx0 - wall, floor_y - wall, 0]) cube([ch_w + 2*wall, wall, h]);
+            for (x = [cx0 - wall, cx0 + ch_w]) translate([x, floor_y - wall, 0]) cube([wall, ch_d + wall, h]);
             // sleeve for the peg pocket, standing on the front wall (prints without support)
-            translate([W/2 - peg_w/2 - clearance - 1.2, y_in - e, H/2 - peg_h/2 - clearance - 1.2])
+            translate([W/2 - peg_w/2 - clearance - 1.2, y_in - e, pz - peg_h/2 - clearance - 1.2])
                 cube([peg_w + 2*clearance + 2.4, floor_y - y_in + e, peg_h + 2*clearance + 2.4]);
-            pogo_collar(0, false);
-            pogo_collar_base(false);
-            if (pogo_top) { pogo_collar(H - wall, true); pogo_collar_base(true); }
+            if (pogo_bottom) { pogo_collar(0, false); pogo_collar_base(false); }
+            if (pogo_top) { pogo_collar(h - wall, true); pogo_collar_base(true, h); }
         }
         // the channel itself (open at the back, top and bottom)
-        translate([cx0, floor_y, -e]) cube([ch_w, ch_d + e, H + 2*e]);
+        translate([cx0, floor_y, -e]) cube([ch_w, ch_d + e, h + 2*e]);
         // peg pocket
-        translate([W/2 - peg_w/2 - clearance/2 + peg_grip, floor_y - pocket_depth, H/2 - peg_h/2 - clearance/2 + peg_grip])
+        translate([W/2 - peg_w/2 - clearance/2 + peg_grip, floor_y - pocket_depth, pz - peg_h/2 - clearance/2 + peg_grip])
             cube([peg_w + clearance - 2*peg_grip, pocket_depth + e, peg_h + clearance - 2*peg_grip]);
-        pogo_hole(0);
-        if (pogo_top) pogo_hole(H - wall);
+        if (pogo_bottom) pogo_hole(0);
+        if (pogo_top) pogo_hole(h - wall);
     }
 }
 
@@ -252,6 +252,20 @@ module head() {
 }
 
 // ======================================================================
+// end cap (below the lowest module): covers the spring pins of the last module.
+// Holds the spare pogo socket of the head's pair (unwired, held by the magnets) and
+// clicks onto the peg of rail_end like a module.
+// ======================================================================
+cap_h = 20;        // height of the end cap and of rail_end
+cap_pz = 12;       // peg / pocket centre, above the dovetail socket of rail_end
+module end_cap() {
+    union() {
+        housing(pogo_top = true, pogo_bottom = false, h = cap_h, pz = cap_pz);
+        cube([W, y_in, cap_h]);       // plain front like the head
+    }
+}
+
+// ======================================================================
 // rail segment (1–5 slots), joined by a dovetail
 // ======================================================================
 module dovetail(z0, extra=0) {
@@ -285,6 +299,20 @@ module rail(n = 5, top = false) {
                 rotate([-90,0,0]) translate([0,0,-e]) cylinder(d = 3.6, h = R_t + 2*e);
                 rotate([-90,0,0]) translate([0,0,-e]) cylinder(d1 = 7.2, d2 = 3.6, h = 1.8);
             }
+    }
+}
+
+// short rail piece for the end cap: dovetail at the top (into the lowest rail segment),
+// socket at the bottom (so it also fits onto the desk foot), one peg for the cap
+module rail_end() {
+    difference() {
+        union() {
+            cube([R_w, R_t, cap_h]);
+            translate([0, 0, cap_pz]) peg();
+            dovetail(cap_h);
+        }
+        dovetail(0, clearance);
+        translate([cable_x, R_t - cable_t, -e]) cube([cable_w, cable_t + e, cap_h + 2*e]);
     }
 }
 
@@ -326,7 +354,9 @@ module test_piece() {
 // ======================================================================
 if (part == "module") rotate([90, 0, 0]) status_module();          // front down: smooth front, no supports
 else if (part == "head") rotate([90, 0, 0]) head();
+else if (part == "end_cap") rotate([90, 0, 0]) end_cap();
 else if (part == "rail") rotate([-90, 0, 0]) translate([0, -R_t, 0]) rail(slots, false);   // back down
 else if (part == "rail_top") rotate([-90, 0, 0]) translate([0, -R_t, 0]) rail(slots, true);
+else if (part == "rail_end") rotate([-90, 0, 0]) translate([0, -R_t, 0]) rail_end();
 else if (part == "foot") foot();
 else if (part == "test_piece") rotate([90, 0, 0]) test_piece();

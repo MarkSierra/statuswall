@@ -64,6 +64,7 @@ With white housings the LED shines a little through the plastic. To prevent that
 | `module.stl` | 1 per module |
 | `rail_top_N.stl` | 1 – the top rail segment (no dovetail on top), N = number of slots |
 | `rail_N.stl` | further rail segments below, N = 1–5 slots |
+| `rail_end.stl` + `end_cap.stl` | 1 each – end piece at the very bottom (covers the spring pins of the lowest module) |
 | `foot.stl` | desk version only |
 | `test_piece.stl` | fit test, see above |
 

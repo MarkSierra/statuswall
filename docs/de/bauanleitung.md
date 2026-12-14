@@ -140,6 +140,7 @@ Seitenansicht, die Wand ist rechts:
 2. Mit Wasserwaage an die Wand kleben (Montageklebeband auf die Rückseite) oder schrauben. Der Kabelkanal liegt hinten an der Wand – das USB-Kabel kann darin nach unten laufen.
 3. **Kopf** auf den obersten Platz drücken – die Schiene verschwindet im Kanal auf seiner Rückseite, der Zapfen klickt in die Tasche.
 4. **Module** darunter aufdrücken. Die Magnet-Stecker verbinden sich dabei von selbst. Am Ende liegt alles flach an der Wand (22 mm).
+5. **Abschluss:** Das kurze Schienenstück `rail_end` unten an die Schiene stecken und die **Abschlusskappe** darauf drücken. In die Kappe kommt oben die übrige **Buchse** vom Pogo-Paar des Kopfs (der Kopf braucht nur den Stecker) – ohne Drähte, Punkt links, mit einem Tropfen Kleber fixieren. Sie hält magnetisch am untersten Modul und deckt dessen Federstifte ab, auf denen 5V liegen.
 
 ### Auf dem Schreibtisch
 
@@ -150,7 +151,7 @@ Seitenansicht, die Wand ist rechts:
 3. Kabelkanal: das USB-Kabel kommt hinten heraus
 
 1. Einige Muttern oder Münzen in das Fach unten im Fuß legen (gegen Kippen), ggf. mit Klebeband sichern.
-2. Unterstes Schienenstück auf den Zapfen des Fußes stecken.
+2. `rail_end` mit der Abschlusskappe auf den Zapfen des Fußes stecken, darauf das unterste Schienenstück.
 3. Kopf und Module wie oben aufklicken. Das USB-Kabel im Kabelkanal hinten nach unten führen, es kommt hinten aus dem Fuß.
 
 Auf dem Tisch empfehlen wir bis ca. 8 Module; darüber lieber an die Wand.

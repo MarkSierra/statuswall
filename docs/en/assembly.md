@@ -140,6 +140,7 @@ Side view, the wall is on the right:
 2. Stick it to the wall with a spirit level (mounting tape on the back) or screw it on. The cable channel is at the back against the wall – the USB cable can run down in it.
 3. Press the **head** onto the top slot – the rail disappears in the channel in its back and the peg clicks into the pocket.
 4. Press the **modules** on below it. The magnetic connectors connect by themselves. In the end everything sits flat on the wall (22 mm).
+5. **End piece:** plug the short rail piece `rail_end` onto the bottom of the rail and press the **end cap** onto it. The spare **socket** of the head's pogo pair goes into the top of the cap (the head only needs the plug) – no wires, dot on the left, fixed with a drop of glue. It holds magnetically to the lowest module and covers its spring pins, which carry 5V.
 
 ### On the desk
 
@@ -150,7 +151,7 @@ Side view, the wall is on the right:
 3. Cable channel: the USB cable comes out at the back
 
 1. Put a few nuts or coins into the pocket under the foot (against tipping), secure them with tape if needed.
-2. Put the lowest rail segment onto the tab of the foot.
+2. Put `rail_end` with the end cap onto the tab of the foot, then the lowest rail segment on top.
 3. Click on the head and modules as above. Run the USB cable down the cable channel at the back; it comes out at the back of the foot.
 
 On the desk we recommend up to about 8 modules; more is better on the wall.

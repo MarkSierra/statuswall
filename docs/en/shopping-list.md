@@ -10,7 +10,7 @@ Prices are rough estimates (late 2026) and vary between shops. Quantities for a 
 |---|---|---|---|
 | **ESP32-C3 Super Mini** | 1 | with USB-C socket; often cheaper in packs of 3 | €3–5 (3-pack approx. €12–15) |
 | **WS2812B LED strip** | 1 m | **5 V** (not 12 V), **60 LEDs/m**, **10 mm** wide; 1 m is enough for up to 60 modules | €5–10 |
-| **Magnetic pogo connectors, 3-pin** | number of modules **+ 1** pairs | pair = plug (spring pins) + socket (flat contacts); pitch usually 2.54 mm. Search term: "magnetic pogo pin connector 3 pin" | approx. €1–3 per pair |
+| **Magnetic pogo connectors, 3-pin** | number of modules **+ 1** pairs | pair = plug (spring pins) + socket (flat contacts); the spare socket of the head's pair goes into the end cap; pitch usually 2.54 mm. Search term: "magnetic pogo pin connector 3 pin" | approx. €1–3 per pair |
 | **Thin stranded wire** | approx. 2 m | 0.14–0.25 mm² (AWG 26–24), ideally silicone wire in 3 colours (red = 5 V, black = GND, a third one = data) | €5 |
 | USB-C cable and 5 V USB power supply, 1 A or more | 1 | an old phone charger is fine | usually at hand |
 
