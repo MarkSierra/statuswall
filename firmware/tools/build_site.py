@@ -35,6 +35,9 @@ def main():
     with open(os.path.join(OUT, "demo.html"), "w", encoding="utf-8") as f:
         f.write(app)
 
+    logo = os.path.join(ROOT, "docs", "images", "logo")
+    shutil.copy(os.path.join(logo, "statuswall-social.png"), os.path.join(OUT, "social.png"))
+
     dist = os.path.join(ROOT, "firmware", "dist")
     if os.path.isdir(dist):
         shutil.copytree(dist, os.path.join(OUT, "firmware"))

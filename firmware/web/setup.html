@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StatusWall setup</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlN0YXR1c1dhbGwiPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjMTExMjE0Ii8+CiAgPHJlY3QgeD0iMTAiIHk9IjYiIHdpZHRoPSI0NCIgaGVpZ2h0PSIxMCIgcng9IjMuNSIgZmlsbD0iIzNhM2M0MiIvPgogIDxyZWN0IHg9IjEwIiB5PSIxOCIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjMmMyZTMzIi8+CiAgPGNpcmNsZSBjeD0iMTguNSIgY3k9IjI0IiByPSI0LjIiIGZpbGw9IiMyMmM1NWUiLz4KICA8cmVjdCB4PSIyNiIgeT0iMjIuNiIgd2lkdGg9IjIyIiBoZWlnaHQ9IjMuNCIgcng9IjEuNCIgZmlsbD0iIzZiNmU3NSIvPgogIDxyZWN0IHg9IjEwIiB5PSIzMiIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjMmMyZTMzIi8+CiAgPGNpcmNsZSBjeD0iMTguNSIgY3k9IjM4IiByPSI0LjIiIGZpbGw9IiMyMmM1NWUiLz4KICA8cmVjdCB4PSIyNiIgeT0iMzYuNiIgd2lkdGg9IjE3IiBoZWlnaHQ9IjMuNCIgcng9IjEuNCIgZmlsbD0iIzZiNmU3NSIvPgogIDxyZWN0IHg9IjEwIiB5PSI0NiIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjMmMyZTMzIi8+CiAgPGNpcmNsZSBjeD0iMTguNSIgY3k9IjUyIiByPSI0LjIiIGZpbGw9IiNmNWE1MjQiLz4KICA8cmVjdCB4PSIyNiIgeT0iNTAuNiIgd2lkdGg9IjIyIiBoZWlnaHQ9IjMuNCIgcng9IjEuNCIgZmlsbD0iIzZiNmU3NSIvPgo8L3N2Zz4K">
+
 <style>
-:root{color-scheme:light;--soft-bg:#f6f5f2;--surface:#fff;--text:#1d1d1f;--text2:#3c3c41;--muted:#5f5f65;--border:#e2dfd9;--line:#cfcbc4;--hover:#f1efeb;--sel:#eef3fe;--accent:#2563eb;--accent-hover:#1d4ed8;--strong:#17181a;--strong-text:#fff;--code:#f1efeb;--okbg:#e8f6ec;--okfg:#14532d;--errbg:#fdecec;--errfg:#7f1d1d;--link:#1d4ed8}
-@media (prefers-color-scheme: dark){:root{color-scheme:dark;--soft-bg:#111214;--surface:#1b1c1f;--text:#ececee;--text2:#c9cace;--muted:#9a9ca3;--border:#2c2e33;--line:#3a3c42;--hover:#24262a;--sel:#17233b;--accent:#4c8dff;--accent-hover:#3b7bf0;--strong:#ececee;--strong-text:#17181a;--code:#26282c;--okbg:#12301d;--okfg:#86efac;--errbg:#3a1616;--errfg:#fca5a5;--link:#7aa7ff}}
+:root{color-scheme:light;--logo-bar:#17181a;--logo-line:#4b4d53;--soft-bg:#f6f5f2;--surface:#fff;--text:#1d1d1f;--text2:#3c3c41;--muted:#5f5f65;--border:#e2dfd9;--line:#cfcbc4;--hover:#f1efeb;--sel:#eef3fe;--accent:#2563eb;--accent-hover:#1d4ed8;--strong:#17181a;--strong-text:#fff;--code:#f1efeb;--okbg:#e8f6ec;--okfg:#14532d;--errbg:#fdecec;--errfg:#7f1d1d;--link:#1d4ed8}
+@media (prefers-color-scheme: dark){:root{color-scheme:dark;--logo-bar:#f1f0ec;--logo-line:#a9a7a1;--soft-bg:#111214;--surface:#1b1c1f;--text:#ececee;--text2:#c9cace;--muted:#9a9ca3;--border:#2c2e33;--line:#3a3c42;--hover:#24262a;--sel:#17233b;--accent:#4c8dff;--accent-hover:#3b7bf0;--strong:#ececee;--strong-text:#17181a;--code:#26282c;--okbg:#12301d;--okfg:#86efac;--errbg:#3a1616;--errfg:#fca5a5;--link:#7aa7ff}}
 
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--soft-bg);color:var(--text)}
@@ -26,12 +28,14 @@ button:disabled{opacity:.6}
 .msg{padding:12px 14px;border-radius:9px;font-size:14px;line-height:1.5}
 .ok{background:var(--okbg);color:var(--okfg)}.err{background:var(--errbg);color:var(--errfg)}
 .lang{display:flex;gap:4px;margin-bottom:14px}.lang button{min-height:32px;padding:0 10px;background:var(--surface);color:var(--text);border:1px solid var(--line);font-weight:500}.lang button.on{background:var(--strong);color:var(--strong-text);border-color:var(--strong)}
+.lg-b{fill:var(--logo-bar)}.lg-l{fill:var(--logo-line)}.lg-t{fill:var(--text)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
 <main>
   <div class="lang"><button type="button" data-lang="de">Deutsch</button><button type="button" data-lang="en">English</button></div>
+  <div style="margin-bottom:8px"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="44" height="44">  <rect x="10" y="6" width="44" height="10" rx="3.5" class="lg-b"/>  <rect x="10" y="18" width="44" height="12" rx="2.5" class="lg-b"/>  <circle cx="18.5" cy="24" r="4.6" fill="#22c55e" opacity=".28"/>  <circle cx="18.5" cy="24" r="3.3" fill="#22c55e"/>  <rect x="26" y="22.6" width="22" height="2.8" rx="1.4" class="lg-l"/>  <rect x="10" y="32" width="44" height="12" rx="2.5" class="lg-b"/>  <circle cx="18.5" cy="38" r="4.6" fill="#22c55e" opacity=".28"/>  <circle cx="18.5" cy="38" r="3.3" fill="#22c55e"/>  <rect x="26" y="36.6" width="17" height="2.8" rx="1.4" class="lg-l"/>  <rect x="10" y="46" width="44" height="12" rx="2.5" class="lg-b"/>  <circle cx="18.5" cy="52" r="4.6" fill="#f5a524" opacity=".28"/>  <circle cx="18.5" cy="52" r="3.3" fill="#f5a524"/>  <rect x="26" y="50.6" width="22" height="2.8" rx="1.4" class="lg-l"/></svg></div>
   <h1 data-t="title">Set up StatusWall</h1>
   <p data-t="intro">Choose your WiFi. The StatusWall then connects and can be reached from the browser in your home network.</p>
   <div class="card">
