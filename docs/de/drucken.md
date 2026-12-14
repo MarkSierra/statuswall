@@ -26,8 +26,25 @@ Die Pogo-Stecker gibt es in leicht unterschiedlichen Größen. Bevor du alles dr
 | Füllung | 20 % | 100 % |
 | Stützstrukturen | **keine** | keine |
 | Ausrichtung | wie in der Datei: Module und Kopf mit der Vorderseite nach unten, Schiene mit der Rückseite nach unten | Schrift nach unten |
+| Düsentemperatur | PLA 200–205 °C, PETG 230–235 °C | wie links |
+| Wände beim Verfahren meiden | **an** | an |
+| Z-Hop | 0,2 mm, Typ „Schräg“ (Slope) | wie links |
 
 Alle Teile passen auf ein 256 × 256 mm Druckbett. Mehrere Module lassen sich nebeneinander in einem Durchgang drucken.
+
+Die Teile sind so gebaut, dass in dieser Ausrichtung nichts in der Luft beginnt. Wo eine Öffnung in einer überbrückten Wand liegt (LED-Fenster, LED-Anschlag), ist sie in zwei Brückenschichten aufgeteilt, damit jede Bahn an beiden Enden aufliegt. Das ist auf 0,2 mm Schichthöhe ausgelegt; wer anders druckt, stellt `layer_h` in `statuswall.scad` passend ein.
+
+### Fäden (Stringing)
+
+Die Module haben viele kleine, getrennte Bereiche (Lichtkammer, Pogo-Rahmen, Zapfentasche), zwischen denen die Düse hin und her springt. Dabei entstehen leicht feine Fäden. Was hilft, vom Wirksamsten an:
+
+1. **Wände beim Verfahren meiden** einschalten (OrcaSlicer/ElegooSlicer: *Qualität → Wände beim Verfahren meiden*). Die Düse fährt dann innerhalb des Teils statt quer über offene Stellen.
+2. **Temperatur senken:** PLA 200–205 °C statt 210–220 °C. Am besten einen Temperaturturm drucken (*Kalibrierung → Temperatur*).
+3. **Filament trocknen**, wenn es knistert oder schon länger offen liegt (PLA 4–6 h bei 50 °C, PETG bei 65 °C).
+4. **Z-Hop klein halten** (0,2 mm, „Schräg“) – ein großer Z-Hop zieht eher Fäden.
+5. **Rückzug** ist beim Centauri Carbon mit 0,8 mm bei 30–40 mm/s schon passend; feinabstimmen mit *Kalibrierung → Retraktionstest*. Nicht über ca. 2 mm gehen.
+
+Ein paar feine Haare sind normal und lassen sich mit einem Heißluftfön kurz wegschmelzen. Wichtig: Label-Kanal, Pogo-Ausschnitte und Zapfentasche müssen frei sein.
 
 ### Schwarz oder Weiß?
 

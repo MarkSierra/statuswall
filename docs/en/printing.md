@@ -26,8 +26,25 @@ Magnetic pogo connectors come in slightly different sizes. Before printing every
 | Infill | 20 % | 100 % |
 | Supports | **none** | none |
 | Orientation | as in the file: modules and head front face down, rail back face down | text face down |
+| Nozzle temperature | PLA 200–205 °C, PETG 230–235 °C | same |
+| Avoid crossing walls | **on** | on |
+| Z hop | 0.2 mm, type "Slope" | same |
 
 All parts fit on a 256 × 256 mm bed. Several modules can be printed side by side in one go.
+
+The parts are designed so that nothing starts in mid-air in this orientation. Where an opening sits in a bridged wall (LED window, LED stop), it is split into two bridge layers so every line rests on both ends. This assumes a 0.2 mm layer height; if you print with another one, set `layer_h` in `statuswall.scad` to match.
+
+### Strings (stringing)
+
+The modules have many small, separate areas (light chamber, pogo collars, peg pocket) and the nozzle keeps jumping between them, which easily leaves fine strings. What helps, most effective first:
+
+1. Turn on **avoid crossing walls** (OrcaSlicer/ElegooSlicer: *Quality → Avoid crossing walls*). The nozzle then travels inside the part instead of across open gaps.
+2. **Lower the temperature:** PLA 200–205 °C instead of 210–220 °C. Best print a temperature tower (*Calibration → Temperature*).
+3. **Dry the filament** if it crackles or has been open for a while (PLA 4–6 h at 50 °C, PETG at 65 °C).
+4. **Keep Z hop small** (0.2 mm, "Slope") – a large Z hop tends to pull strings.
+5. **Retraction** on the Centauri Carbon is already fine at 0.8 mm and 30–40 mm/s; fine-tune with *Calibration → Retraction test*. Don't go above about 2 mm.
+
+A few fine hairs are normal and can be melted away with a quick pass of a heat gun. What matters: the label channel, pogo cut-outs and peg pocket must be clear.
 
 ### Black or white?
 

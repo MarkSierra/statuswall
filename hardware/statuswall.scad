@@ -41,6 +41,8 @@ clearance = 0.25;
 peg_grip = 0.15;
 // Wall thickness of the light chamber (white housings: 2.4 or more, see docs)
 chamber_wall = 1.6;
+// Layer height you print with (used for the two-step bridges over the LED openings)
+layer_h = 0.2;
 
 /* [Hidden] */
 $fn = 48;
@@ -62,8 +64,7 @@ y_in    = lab_t + clearance + front_t;  // interior starts here
 
 // LED window and light chamber
 win_x   = chan_x + 10;       // centre of the LED window (matches the circle on the label)
-win_d   = 11;
-cham_i  = 11.5;              // light chamber inside
+cham_i  = 11.5;              // light chamber inside = square LED window in the front wall
 cham_l  = 6;                 // length up to the LED stop
 led_o   = 7;                 // opening in the stop for the 5x5 mm LED
 
@@ -83,6 +84,7 @@ cable_x = 1.2;
 dove_neck = 6;
 dove_head = 10;
 dove_l = 7;
+dove_x = 12.5;               // centre of the dovetail, off-centre so it keeps clear of the cable channel
 
 // peg on the rail, pocket in the module
 peg_w = 12;
@@ -117,6 +119,23 @@ module pogo_collar(z0, top) {
         }
 }
 
+// solid block between the front wall and a pogo collar, so the collar does not start in mid-air
+module pogo_collar_base(top) {
+    k = 1.2; hk = 4;
+    y1 = pogo_y - pogo_d/2 - clearance - k;
+    translate([pogo_x - pogo_w/2 - clearance - k, y_in - e, top ? H - wall - hk : 0])
+        cube([pogo_w + 2*clearance + 2*k, y1 - y_in + 2*e, hk + wall]);
+}
+
+// Opening of w (X) x h (Z) through a wall that is printed as a bridge (print direction = +Y).
+// The first layer leaves a slot over the whole span (Z, size span), so its bridges run from
+// wall to wall; the second layer bridges across the slot in X. Every bridge line is anchored
+// at both ends - no loose strands falling into the hole.
+module bridged_hole(cx, cz, w, h, span, y0, t) {
+    translate([cx - w/2, y0 - e, cz - span/2]) cube([w, layer_h + e, span]);
+    translate([cx - w/2, y0 - e, cz - h/2]) cube([w, t + 2*e, h]);
+}
+
 // shell shared by head and module: open at the back, with a channel for the rail
 module housing(pogo_top = true) {
     cx0 = W/2 - ch_w/2;              // channel
@@ -130,11 +149,12 @@ module housing(pogo_top = true) {
             // channel: two side walls and a floor plate
             translate([cx0 - wall, floor_y - wall, 0]) cube([ch_w + 2*wall, wall, H]);
             for (x = [cx0 - wall, cx0 + ch_w]) translate([x, floor_y - wall, 0]) cube([wall, ch_d + wall, H]);
-            // sleeve for the peg pocket
-            translate([W/2 - peg_w/2 - clearance - 1.2, floor_y - pocket_depth - 1.2, H/2 - peg_h/2 - clearance - 1.2])
-                cube([peg_w + 2*clearance + 2.4, pocket_depth + 1.2, peg_h + 2*clearance + 2.4]);
+            // sleeve for the peg pocket, standing on the front wall (prints without support)
+            translate([W/2 - peg_w/2 - clearance - 1.2, y_in - e, H/2 - peg_h/2 - clearance - 1.2])
+                cube([peg_w + 2*clearance + 2.4, floor_y - y_in + e, peg_h + 2*clearance + 2.4]);
             pogo_collar(0, false);
-            if (pogo_top) pogo_collar(H - wall, true);
+            pogo_collar_base(false);
+            if (pogo_top) { pogo_collar(H - wall, true); pogo_collar_base(true); }
         }
         // the channel itself (open at the back, top and bottom)
         translate([cx0, floor_y, -e]) cube([ch_w, ch_d + e, H + 2*e]);
@@ -153,16 +173,18 @@ module status_module() {
     difference() {
         union() {
             housing();
-            // light chamber: tube from the window to the LED stop, then a pocket for the strip piece
-            translate([win_x - cham_i/2 - chamber_wall, y_in - e, H/2 - cham_i/2 - chamber_wall])
-                cube([cham_i + 2*chamber_wall, cham_l + e, cham_i + 2*chamber_wall]);
-            translate([win_x - strip_w/2 - clearance - chamber_wall, y_in + cham_l - e, H/2 - strip_l/2 - clearance - chamber_wall])
-                cube([strip_w + 2*clearance + 2*chamber_wall, 1.2 + 3 + e, strip_l + 2*clearance + 2*chamber_wall]);
+            // light chamber: tube from the window to the LED stop, then a pocket for the strip piece.
+            // One straight block outside, so nothing overhangs when printed front down.
+            cw = max(cham_i, strip_w + 2*clearance) + 2*chamber_wall;
+            ch = max(cham_i, strip_l + 2*clearance) + 2*chamber_wall;
+            translate([win_x - cw/2, y_in - e, H/2 - ch/2]) cube([cw, cham_l + 1.2 + 3 + e, ch]);
         }
         translate([chan_x, -e, 0]) label_profile(W, clearance);
-        translate([win_x, lab_t - e, H/2]) rotate([-90,0,0]) cylinder(d = win_d, h = front_t + 3*e + clearance);
+        // square LED window in the front wall (bridged over the label channel) and the chamber behind it
+        bridged_hole(win_x, H/2, cham_i, cham_i, lab_h + 2*clearance, lab_t + clearance, front_t);
         translate([win_x - cham_i/2, y_in - 2*e, H/2 - cham_i/2]) cube([cham_i, cham_l + 3*e, cham_i]);
-        translate([win_x - led_o/2, y_in + cham_l - 2*e, H/2 - led_o/2]) cube([led_o, 1.2 + 4*e, led_o]);
+        // LED stop with the opening for the LED (bridged over the chamber)
+        bridged_hole(win_x, H/2, led_o, led_o, cham_i, y_in + cham_l, 1.2);
         // pocket for the strip piece, inserted from the back
         translate([win_x - strip_w/2 - clearance, y_in + cham_l + 1.2, H/2 - strip_l/2 - clearance])
             cube([strip_w + 2*clearance, 3 + e, strip_l + 2*clearance]);
@@ -182,10 +204,11 @@ module head() {
         union() {
             housing(pogo_top = false);
             cube([W, y_in, H]);           // plain front, no label channel
+            // posts and the block under the board stand on the front wall (no start in mid-air)
             for (s = [-1, 1])
-                translate([esp_x + s*(esp_w/2 + post/2 - 0.6) - post/2, esp_y - 1.5, wall - e])
-                    cube([post, slot + 3, H - 2*wall + 2*e]);
-            translate([esp_x - esp_w/2, esp_y - 1.5, wall - e]) cube([esp_w, slot + 3, bottom - wall + e]);
+                translate([esp_x + s*(esp_w/2 + post/2 - 0.6) - post/2, y_in - e, wall - e])
+                    cube([post, esp_y + slot + 1.5 - y_in + e, H - 2*wall + 2*e]);
+            translate([esp_x - esp_w/2, y_in - e, wall - e]) cube([esp_w, esp_y + slot + 1.5 - y_in + e, bottom - wall + e]);
         }
         // slot in the posts: the board is pushed in from the top
         translate([esp_x - esp_w/2 - 0.2, esp_y, bottom]) cube([esp_w + 0.4, slot, H]);
@@ -203,8 +226,8 @@ module head() {
 module dovetail(z0, extra=0) {
     translate([0, -e, 0]) rotate([90,0,0]) mirror([0,0,1])
         linear_extrude(R_t + 2*e)
-            polygon([[R_w/2 - dove_neck/2 - extra, z0 - e], [R_w/2 + dove_neck/2 + extra, z0 - e],
-                     [R_w/2 + dove_head/2 + extra, z0 + dove_l + extra], [R_w/2 - dove_head/2 - extra, z0 + dove_l + extra]]);
+            polygon([[dove_x - dove_neck/2 - extra, z0 - e], [dove_x + dove_neck/2 + extra, z0 - e],
+                     [dove_x + dove_head/2 + extra, z0 + dove_l + extra], [dove_x - dove_head/2 - extra, z0 + dove_l + extra]]);
 }
 
 module peg() {
