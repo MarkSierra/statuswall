@@ -66,7 +66,7 @@ The pairs only snap together magnetically in one orientation. So that every modu
 ## 3. Wire a module
 
 1. Cut six wires of about 4–5 cm, strip and tin both ends. Colours e.g.: red = 5V, yellow = data, black = GND.
-2. Solder to the LED piece: three wires at the top (input, DIN side), three at the bottom (output, DO side).
+2. Solder to the LED piece: three wires at the top (input, DIN side), three at the bottom (output, DO side). The pads are on the LED side. Solder the wires **lying flat and pointing away from the piece** (outwards along its length), not straight up – they later run through the slots of the pocket.
 3. Solder the top three wires to the **socket** and the bottom three to the **plug** – order as in the diagram above (5V left, data middle, GND right, dot on the left).
 
 ## 4. Fit into the housing
@@ -79,7 +79,7 @@ The pairs only snap together magnetically in one orientation. So that every modu
 
 1. Push the **socket** into the cut-out at the top from the inside, the **plug** into the one at the bottom. The contact faces should be flush with the top and bottom of the housing.
 2. **Test:** hold two modules (or module and head) on top of each other – they must attract, not repel. Only then fix the connectors in their collars with a drop of superglue or hot glue.
-3. Slide the LED piece **from the back** into the small pocket behind the LED window, LED facing forward into the opening. Secure it with a strip of tape or a blob of hot glue.
+3. Slide the LED piece **from the back** into the small pocket behind the LED window, LED facing forward into the opening. The solder joints sit in the recesses at both ends of the pocket, the wires run through the slots at the top and bottom to the socket and plug. Secure it with a strip of tape or a blob of hot glue.
 4. Route the wires so they don't reach into the channel for the rail (centre of the back) and don't stick out at the back – the back sits flat on the wall.
 
 ## 5. Wire the head
@@ -140,6 +140,7 @@ Side view, the wall is on the right:
 2. Stick it to the wall with a spirit level (mounting tape on the back) or screw it on. The cable channel is at the back against the wall – the USB cable can run down in it.
 3. Press the **head** onto the top slot – the rail disappears in the channel in its back and the peg clicks into the pocket.
 4. Press the **modules** on below it. The magnetic connectors connect by themselves. In the end everything sits flat on the wall (22 mm).
+5. **End piece:** plug the short rail piece `rail_end` onto the bottom of the rail and press the **end cap** onto it. The spare **socket** of the head's pogo pair goes into the top of the cap (the head only needs the plug) – no wires, dot on the left, fixed with a drop of glue. It holds magnetically to the lowest module and covers its spring pins, which carry 5V.
 
 ### On the desk
 
@@ -150,7 +151,7 @@ Side view, the wall is on the right:
 3. Cable channel: the USB cable comes out at the back
 
 1. Put a few nuts or coins into the pocket under the foot (against tipping), secure them with tape if needed.
-2. Put the lowest rail segment onto the tab of the foot.
+2. Put `rail_end` with the end cap onto the tab of the foot, then the lowest rail segment on top.
 3. Click on the head and modules as above. Run the USB cable down the cable channel at the back; it comes out at the back of the foot.
 
 On the desk we recommend up to about 8 modules; more is better on the wall.

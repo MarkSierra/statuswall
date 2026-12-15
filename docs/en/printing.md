@@ -12,7 +12,7 @@ Magnetic pogo connectors come in slightly different sizes. Before printing every
 2. If it differs from **12.0 × 4.6 mm**: open `hardware/statuswall.scad` in [OpenSCAD](https://openscad.org), change `pogo_w` and `pogo_d` under "Purchased parts" in the Customizer and export the STLs again (`hardware/render_all.sh`, or choose the part in the Customizer → F6 → Export).
 3. Print **`stl/test_piece.stl`** (the left part of a module), plus **`stl/rail_top_1.stl`** and one label.
 4. Check:
-   - Does the label slide in from the right and stay in place? Too tight → increase `clearance`; too loose → make the label with `hardware/labels.scad` and `grip = 0.05`.
+   - Does the label slide in from the right and stay in place? Too tight → increase `label_depth_play` in `statuswall.scad` (e.g. 0.45; more room behind the label); too loose → make the label with `hardware/labels.scad` and `grip = 0.05`.
    - Does the test piece sit on the rail and does the peg hold? Too tight/loose → decrease/increase `peg_grip`.
    - Does the pogo connector fit its cut-out?
 
@@ -33,6 +33,8 @@ Magnetic pogo connectors come in slightly different sizes. Before printing every
 All parts fit on a 256 × 256 mm bed. Several modules can be printed side by side in one go.
 
 The parts are designed so that nothing starts in mid-air in this orientation. Where an opening sits in a bridged wall (LED window, LED stop), it is split into two bridge layers so every line rests on both ends. This assumes a 0.2 mm layer height; if you print with another one, set `layer_h` in `statuswall.scad` to match.
+
+The first layer gets a little wider on the bed ("elephant foot"). So that the modules still sit flush on each other, the front edges have a small 45° chamfer (`front_chamfer`, 0.6 mm). If the label is tight, also set *Quality → Elephant foot compensation* in the slicer to 0.15–0.2 mm.
 
 ### Strings (stringing)
 
@@ -64,6 +66,7 @@ With white housings the LED shines a little through the plastic. To prevent that
 | `module.stl` | 1 per module |
 | `rail_top_N.stl` | 1 – the top rail segment (no dovetail on top), N = number of slots |
 | `rail_N.stl` | further rail segments below, N = 1–5 slots |
+| `rail_end.stl` + `end_cap.stl` | 1 each – end piece at the very bottom (covers the spring pins of the lowest module) |
 | `foot.stl` | desk version only |
 | `test_piece.stl` | fit test, see above |
 

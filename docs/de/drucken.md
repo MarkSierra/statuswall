@@ -12,7 +12,7 @@ Die Pogo-Stecker gibt es in leicht unterschiedlichen Größen. Bevor du alles dr
 2. Weichen die Werte von **12,0 × 4,6 mm** ab: `hardware/statuswall.scad` in [OpenSCAD](https://openscad.org) öffnen, im Customizer unter „Purchased parts“ `pogo_w` und `pogo_d` anpassen und die STLs neu erzeugen (`hardware/render_all.sh` oder im Customizer Teil wählen → F6 → Exportieren).
 3. **`stl/test_piece.stl`** drucken (der linke Teil eines Moduls), dazu **`stl/rail_top_1.stl`** und ein Label.
 4. Prüfen:
-   - Lässt sich das Label von rechts einschieben und hält es? Zu stramm → `clearance` erhöhen; zu locker → Label mit `hardware/labels.scad` und `grip = 0.05` erzeugen.
+   - Lässt sich das Label von rechts einschieben und hält es? Zu stramm → `label_depth_play` in `statuswall.scad` erhöhen (z. B. 0,45; mehr Platz hinter dem Label); zu locker → Label mit `hardware/labels.scad` und `grip = 0.05` erzeugen.
    - Sitzt das Testteil auf der Schiene und hält der Zapfen? Zu stramm/locker → `peg_grip` verringern/erhöhen.
    - Passt der Pogo-Stecker in seinen Ausschnitt?
 
@@ -33,6 +33,8 @@ Die Pogo-Stecker gibt es in leicht unterschiedlichen Größen. Bevor du alles dr
 Alle Teile passen auf ein 256 × 256 mm Druckbett. Mehrere Module lassen sich nebeneinander in einem Durchgang drucken.
 
 Die Teile sind so gebaut, dass in dieser Ausrichtung nichts in der Luft beginnt. Wo eine Öffnung in einer überbrückten Wand liegt (LED-Fenster, LED-Anschlag), ist sie in zwei Brückenschichten aufgeteilt, damit jede Bahn an beiden Enden aufliegt. Das ist auf 0,2 mm Schichthöhe ausgelegt; wer anders druckt, stellt `layer_h` in `statuswall.scad` passend ein.
+
+Die erste Schicht wird auf dem Bett etwas breiter („Elefantenfuß“). Damit die Module trotzdem bündig aufeinandersitzen, haben die vorderen Kanten eine kleine 45°-Fase (`front_chamfer`, 0,6 mm). Klemmt das Label, hilft zusätzlich im Slicer *Qualität → Elefantenfuß-Kompensation* auf 0,15–0,2 mm.
 
 ### Fäden (Stringing)
 
@@ -64,6 +66,7 @@ Bei weißen Gehäusen scheint die LED etwas durch den Kunststoff. Dagegen hilft:
 | `module.stl` | 1 pro Modul |
 | `rail_top_N.stl` | 1 – das oberste Schienenstück (ohne Zapfen oben), N = Anzahl Plätze |
 | `rail_N.stl` | weitere Schienenstücke darunter, N = 1–5 Plätze |
+| `rail_end.stl` + `end_cap.stl` | je 1 – Abschluss ganz unten (deckt die Federstifte des untersten Moduls ab) |
 | `foot.stl` | nur für den Schreibtisch |
 | `test_piece.stl` | Passungstest, siehe oben |
 

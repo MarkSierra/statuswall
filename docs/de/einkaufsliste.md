@@ -10,7 +10,7 @@ Preise sind grobe Schätzungen (Stand Ende 2026) und schwanken je nach Shop. Men
 |---|---|---|---|
 | **ESP32-C3 Super Mini** | 1 | mit USB-C-Buchse; oft im 3er-Pack günstiger | 3–5 € (3er-Pack ca. 12–15 €) |
 | **LED-Streifen WS2812B** | 1 m | **5 V** (nicht 12 V), **60 LEDs/m**, **10 mm** breit; 1 m reicht für bis zu 60 Module | 5–10 € |
-| **Magnetische Pogo-Stecker, 3-polig** | Anzahl Module **+ 1** Paar | Paar = Stecker (Federstifte) + Buchse (Kontaktflächen); Rastermaß meist 2,54 mm. Suchbegriff: „magnetic pogo pin connector 3 pin“ | ca. 1–3 € pro Paar |
+| **Magnetische Pogo-Stecker, 3-polig** | Anzahl Module **+ 1** Paar | Paar = Stecker (Federstifte) + Buchse (Kontaktflächen); die übrige Buchse vom Kopf-Paar kommt in die Abschlusskappe; Rastermaß meist 2,54 mm. Suchbegriff: „magnetic pogo pin connector 3 pin“ | ca. 1–3 € pro Paar |
 | **Dünne Litze** | ca. 2 m | 0,14–0,25 mm² (AWG 26–24), am besten Silikonlitze in 3 Farben (rot = 5 V, schwarz = GND, eine dritte = Daten) | 5 € |
 | USB-C-Kabel und USB-Netzteil 5 V, ab 1 A | 1 | altes Handy-Netzteil reicht | meist vorhanden |
 
