@@ -21,7 +21,7 @@ Bezugsquellen für die Pogo-Stecker in Deutschland: z. B. BerryBase, eBay (auf d
 | Teil | Wofür | Preis grob |
 |---|---|---|
 | Montageklebeband (z. B. tesa Powerstrips) | Schiene an der Wand, ohne Bohren | 5 € |
-| *oder* Senkkopfschrauben 3–3,5 mm + Dübel | Schiene an der Wand, je Schienenstück 2 Stück | meist vorhanden |
+| *oder* Senkkopfschrauben 3–3,5 mm + Dübel | Schiene an der Wand, je Schienenstück 2 Stück; für `rail_end` 1 Stück mit 3 mm (Kopf bis 6 mm) | meist vorhanden |
 | Sekundenkleber oder Heißklebepistole | Pogo-Stecker und LED-Stück im Gehäuse fixieren | meist vorhanden |
 | einige Muttern M8/M10 oder Münzen | nur für den Standfuß: Gewicht im Fuß | – |
 

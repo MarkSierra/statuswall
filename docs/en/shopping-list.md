@@ -21,7 +21,7 @@ The connector dimensions differ slightly between manufacturers – measure them 
 | Part | Used for | Rough price |
 |---|---|---|
 | Mounting tape (e.g. tesa Powerstrips, Command strips) | rail on the wall, no drilling | €5 |
-| *or* countersunk screws 3–3.5 mm + wall plugs | rail on the wall, 2 per rail segment | usually at hand |
+| *or* countersunk screws 3–3.5 mm + wall plugs | rail on the wall, 2 per rail segment; for `rail_end` one 3 mm screw (head up to 6 mm) | usually at hand |
 | Superglue or hot glue gun | fixing pogo connectors and the LED piece in the housing | usually at hand |
 | a few M8/M10 nuts or coins | desk foot only: weight in the foot | – |
 

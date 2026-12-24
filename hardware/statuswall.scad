@@ -50,6 +50,12 @@ chamber_wall = 1.6;
 // 45° chamfer on the front edges (absorbs the slightly wider first layer, "elephant foot",
 // so modules sit flush on each other)
 front_chamfer = 0.6;
+// Gap between stacked blocks (module, head and end cap are this much lower than their pitch)
+block_gap = 0.2;
+// 45° chamfer on the upper back edge: presses in the spring pins of the block above while a module is pushed on
+pin_chamfer = 1.0;
+// Grip at the left end of the label channel, per side (label too loose -> increase, does not go in fully -> 0)
+label_grip = 0.15;
 // Layer height you print with (used for the two-step bridges over the LED openings)
 layer_h = 0.2;
 
@@ -118,6 +124,21 @@ module label_profile(len, extra=0) {
                  [lab_d, H/2-hb/2], [t, H/2-hb/2]]);
 }
 
+// label channel with a small ramp above and below at the left end. It pinches the back corners of
+// the label on the last few millimetres. The ramps stand on the 45° edges (no overhang) and end
+// before the LED window.
+module label_channel() {
+    x1 = win_x - cham_i/2 - 0.7;
+    p  = clearance + label_grip;                // how far the ramp reaches into the channel
+    difference() {
+        translate([chan_x, -e, 0]) label_profile(W, clearance);
+        if (label_grip > 0) for (s = [0, 1]) translate([0, 0, s*H]) mirror([0, 0, s])
+            translate([0, lab_d + 1, H/2 - lab_h/2 - clearance]) rotate([90, 0, 0])
+                linear_extrude(lab_d + 2)
+                    polygon([[chan_x - 1, -1], [x1, -1], [x1, 0], [x1 - 2, p], [chan_x - 1, p]]);
+    }
+}
+
 // cut-out and collar for a pogo connector in the floor (top=false) or ceiling (top=true)
 // Cross-section of the pogo opening (X/Y): the connector's rectangle plus a 45° roof towards the
 // back. Printed front down, the roof builds up without a bridge (a flat top here left loose strands
@@ -157,12 +178,17 @@ module bridged_hole(cx, cz, w, h, span, y0, t) {
     translate([cx - w/2, y0 - e, cz - h/2]) cube([w, t + 2*e, h]);
 }
 
-// cuts a 45° chamfer along the four front edges of a part of width W and height h
-module front_edges(h) {
+// outer edges of a block of width W and pitch h: takes half of block_gap off the top and bottom,
+// cuts a 45° chamfer along the four front edges and, with pins=true, one along the upper back edge
+module block_edges(h, pins = false) {
     c = front_chamfer;
+    g = block_gap/2;
     tri = [[-e, -e], [c + e, -e], [-e, c + e]];
+    for (z = [-1, h - g]) translate([-1, -1, z]) cube([W + 2, D + 2, 1 + g]);
+    if (pins) translate([-e, D, h - g]) rotate([90, 0, 90]) linear_extrude(W + 2*e)
+        polygon([[e, e], [-pin_chamfer - e, e], [e, -pin_chamfer - e]]);
     if (c > 0) {
-        for (z = [0, h]) translate([-e, 0, z]) mirror([0, 0, z > 0 ? 1 : 0])
+        for (z = [g, h - g]) translate([-e, 0, z]) mirror([0, 0, z > g ? 1 : 0])
             rotate([90, 0, 90]) linear_extrude(W + 2*e) polygon(tri);
         for (x = [0, W]) translate([x, 0, -e]) mirror([x > 0 ? 1 : 0, 0, 0])
             linear_extrude(h + 2*e) polygon(tri);
@@ -212,8 +238,8 @@ module status_module() {
             ch = max(cham_i, strip_l + 2*clearance) + 2*chamber_wall;
             translate([win_x - cw/2, y_in - e, H/2 - ch/2]) cube([cw, cham_l + 1.2 + 3 + e, ch]);
         }
-        translate([chan_x, -e, 0]) label_profile(W, clearance);
-        front_edges(H);
+        label_channel();
+        block_edges(H, pins = true);
         // square LED window in the front wall (bridged over the label channel) and the chamber behind it
         bridged_hole(win_x, H/2, cham_i, cham_i, lab_h + 2*clearance, lab_d, front_t);
         translate([win_x - cham_i/2, y_in - 2*e, H/2 - cham_i/2]) cube([cham_i, cham_l + 3*e, cham_i]);
@@ -246,6 +272,8 @@ esp_y = 6;         // front side of the board
 module head() {
     slot = esp_t + 0.4;
     post = 3;
+    lip = 2;                             // thickness of the posts behind the board
+    ew = esp_w/2 + 0.2;                  // half width of the guide
     bottom = H - wall - 0.3 - esp_l;     // lower edge of the board
     difference() {
         union() {
@@ -254,14 +282,22 @@ module head() {
             // posts and the block under the board stand on the front wall (no start in mid-air)
             for (s = [-1, 1])
                 translate([esp_x + s*(esp_w/2 + post/2 - 0.6) - post/2, y_in - e, wall - e])
-                    cube([post, esp_y + slot + 1.5 - y_in + e, H - 2*wall + 2*e]);
-            translate([esp_x - esp_w/2, y_in - e, wall - e]) cube([esp_w, esp_y + slot + 1.5 - y_in + e, bottom - wall + e]);
+                    cube([post, esp_y + slot + lip - y_in + e, H - 2*wall + 2*e]);
+            translate([esp_x - esp_w/2, y_in - e, wall - e]) cube([esp_w, esp_y + slot + lip - y_in + e, bottom - wall + e]);
         }
-        front_edges(H);
-        // slot in the posts: the board is pushed in from the top
-        translate([esp_x - esp_w/2 - 0.2, esp_y, bottom]) cube([esp_w + 0.4, slot, H]);
-        // opening in the ceiling; component side (with the USB socket) faces the back
-        translate([esp_x - esp_w/2 - 0.2, esp_y, H - wall - 1]) cube([esp_w + 0.4, esp_t + 3.6, wall + 2]);
+        block_edges(H);
+        // slot in the posts: the board is pushed in from the top. The lips that hold it rise at 45°
+        // towards the middle, so they print without lines hanging over the slot.
+        translate([0, 0, bottom]) linear_extrude(H)
+            polygon([[esp_x - ew, esp_y], [esp_x + ew, esp_y], [esp_x + ew, esp_y + slot - 0.2],
+                     [esp_x + ew - 1.2, esp_y + slot + 1], [esp_x - ew + 1.2, esp_y + slot + 1], [esp_x - ew, esp_y + slot - 0.2]]);
+        // opening in the ceiling; component side (with the USB socket) faces the back.
+        // 1.2 mm of room in front of the board for solder joints, 45° roof with a 6 mm flat top
+        // (short bridge) towards the back.
+        ry = esp_y + slot + 1;
+        translate([0, 0, H - wall - e]) linear_extrude(wall + 1)
+            polygon([[esp_x - ew, esp_y - 1.2], [esp_x + ew, esp_y - 1.2], [esp_x + ew, ry],
+                     [esp_x + 3, ry + ew - 3], [esp_x - 3, ry + ew - 3], [esp_x - ew, ry]]);
         // engraved text on the front, 0.6 mm deep
         translate([W/2, -e, H/2]) rotate([90,0,0]) translate([0,0,-0.6 - e]) linear_extrude(0.6 + 2*e)
             text(head_text, size = 5.5, font = "Liberation Sans:style=Bold", halign = "center", valign = "center", spacing = 1.25);
@@ -274,14 +310,14 @@ module head() {
 // clicks onto the peg of rail_end like a module.
 // ======================================================================
 cap_h = 20;        // height of the end cap and of rail_end
-cap_pz = 12;       // peg / pocket centre, above the dovetail socket of rail_end
+cap_pz = 10.4;     // peg / pocket centre: just above the dovetail socket, leaves room for a screw above the peg
 module end_cap() {
     difference() {
         union() {
             housing(pogo_top = true, pogo_bottom = false, h = cap_h, pz = cap_pz);
             cube([W, y_in, cap_h]);       // plain front like the head
         }
-        front_edges(cap_h);
+        block_edges(cap_h, pins = true);
     }
 }
 
@@ -333,6 +369,11 @@ module rail_end() {
         }
         dovetail(0, clearance);
         translate([cable_x, R_t - cable_t, -e]) cube([cable_w, cable_t + e, cap_h + 2*e]);
+        // countersunk hole for a 3 mm screw (head up to 6 mm), keeps the piece on the wall when the cap is pulled off
+        translate([dove_x, 0, 16.7]) rotate([-90, 0, 0]) {
+            translate([0, 0, -e]) cylinder(d = 3.4, h = R_t + 2*e);
+            translate([0, 0, -e]) cylinder(d1 = 6.3, d2 = 3.4, h = 1.5);
+        }
     }
 }
 
